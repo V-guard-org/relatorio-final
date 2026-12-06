@@ -1,0 +1,7 @@
+\subsection{Integração entre o ESP32 e a Raspberry Pi}
+
+A comunicação entre o ESP32 e a Raspberry Pi ocorre por uma conexão serial via USB, configurada a \(115\,200\) baud. O ESP32 adquire os dados de diagnóstico de bordo (\textit{on-board diagnostics}, OBD-II) pelo barramento CAN, por meio do controlador MCP2515, e lê as acelerações nos três eixos do sensor ADXL345. O firmware envia essas leituras e informações de estado à Raspberry Pi em linhas de texto identificadas por tipo, com número de sequência, marca temporal e soma de verificação.
+
+Na Raspberry Pi, o leitor serial verifica a integridade das linhas, contabiliza lacunas na sequência e começa a repassar as amostras ao gerenciador de eventos após dez linhas válidas consecutivas. No sentido inverso, a Raspberry Pi pode transmitir a hora de referência quando seu relógio está sincronizado e ajustar a taxa de consulta dos parâmetros OBD-II. A seção~\ref{sec:arquitetura} descreve como essas amostras são armazenadas e associadas aos eventos de visão.
+
+% Registrar a justificativa da escolha da interface e o resultado do ensaio na montagem final.

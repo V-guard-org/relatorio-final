@@ -1,0 +1,51 @@
+\section{Introdução}
+
+O V-GUARD é um protótipo desenvolvido na disciplina de Oficinas de Integração 2 com o objetivo de registrar momentos de risco ao volante. Trata-se de um equipamento instalado no carro que observa o motorista por meio de uma câmera e, ao mesmo tempo, coleta informações do próprio veículo, como velocidade, localização e movimentos bruscos. Quando percebe sinais de cansaço ou distração, o sistema guarda um registro do ocorrido, que pode ser consultado depois em um painel na internet.
+
+Para isso, o projeto reúne duas placas eletrônicas que trabalham em conjunto. A \textit{Raspberry Pi} que analisa as imagens da câmera e organiza os registros, enquanto o \textit{ESP32} lê os sensores e a porta de diagnóstico do carro. As duas placas ficam em compartimentos próprios dentro de uma caixa e trocam informações entre si continuamente. Os dados são salvos em um cartão de memória e, quando há conexão disponível, são enviados a um servidor, o que permite que o equipamento funcione mesmo em locais sem acesso à internet.
+
+\subsection{Motivação}
+
+Os acidentes de trânsito estão entre os maiores problemas de saúde pública do mundo. Segundo a Organização Mundial da Saúde, cerca de 1,19 milhão de pessoas morrem todos os anos nas vias, e a meta de reduzir esse número pela metade até 2030 ainda está distante \cite{who2023}. No Brasil, a situação também preocupa: em 2019, foram registradas 44.529 mortes no trânsito e, embora a taxa de mortalidade tenha caído ao longo das últimas décadas, o país não deve alcançar a meta assumida junto à Organização das Nações Unidas \cite{malta2022}.
+
+Grande parte dessas tragédias está ligada ao comportamento de quem dirige. Uma pesquisa que acompanhou motoristas por meio de câmeras e sensores instalados nos próprios veículos mostrou que fatores humanos, como erro, cansaço e distração, estavam presentes em quase 90\% dos acidentes analisados \cite{dingus2016}. A partir dos mesmos dados, \citeonline{owens2018} verificaram que o motorista estava sonolento em cerca de um a cada dez acidentes. Para chegar a esse resultado, os pesquisadores observaram nas gravações por quanto tempo o condutor mantinha os olhos fechados, ou seja, um sinal que pode ser identificado por uma câmera, sem a necessidade de qualquer contato com a pessoa.
+
+Diante desse cenário, a tecnologia passou a ser vista como aliada na prevenção. Na União Europeia, por exemplo, uma lei de 2019 tornou obrigatório que os carros novos tenham sistemas capazes de alertar o motorista sobre sonolência e distração, além de um equipamento que registre dados em situações de risco \cite{eu2019}. Os estudos sobre o tema mostram que esses sistemas podem se basear em diferentes fontes de informação, como o rosto do motorista, o comportamento do veículo e sinais do corpo \cite{sikander2019}, e que a combinação de mais de uma fonte tende a gerar resultados mais confiáveis, já que uma compensa as falhas da outra \cite{albadawi2022}.
+
+Construir um sistema desse tipo, no entanto, não é uma tarefa simples. O programa de computador tornou-se uma parte essencial dos veículos modernos, a ponto de o desenvolvimento de software automotivo ser estudado como uma área própria, com exigências elevadas de qualidade e segurança \cite{haghighatkhah2017}. Quando o sistema utiliza inteligência artificial, como ocorre na análise do rosto do motorista, garantir que ele funcione de forma correta e confiável torna-se ainda mais difícil, sobretudo pela dependência de dados de boa qualidade \cite{martinez2022,lwakatare2020}. Além disso, por ser um equipamento conectado, que reúne sensores diferentes e nem sempre tem acesso à internet, o V-GUARD enfrenta os mesmos desafios dos demais dispositivos da chamada Internet das Coisas, como a comunicação entre as partes e a confiabilidade dos dados \cite{motta2019}.
+
+Nesse contexto, o V-GUARD busca atender principalmente empresas de transporte, locadoras de veículos e gestores de frotas. Atualmente, esses responsáveis costumam descobrir que um motorista dirigiu cansado ou distraído apenas quando o episódio termina em acidente. Com um histórico desses momentos de risco, torna-se possível agir antes, por meio de orientação, de mudanças na jornada de trabalho ou de outras medidas preventivas.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=.5\textwidth]{figuras/img1.png}
+    \caption{O perigo de dirigir com sono.}
+    \label{fig:desenho}
+\end{figure}
+
+
+\subsection{Objetivos}
+
+\subsubsection{Objetivo Geral}
+
+Desenvolver um protótipo de equipamento para veículos capaz de identificar, por meio de uma câmera e sem contato com o motorista, sinais de cansaço e de distração, relacionando cada ocorrência às informações do veículo naquele momento e disponibilizando esses registros para consulta à distância, mesmo quando não houver conexão permanente com a internet.
+
+\subsubsection{Objetivos Específicos}
+
+\begin{itemize}
+    \item Coletar continuamente informações do veículo, como localização, velocidade, rotação do motor e movimentos bruscos, sem que a falta de algum desses dados interrompa o funcionamento do sistema.
+    \item Identificar, a partir das imagens da câmera, situações em que o motorista permanece com os olhos fechados ou desvia o olhar da via por tempo prolongado.
+    \item Registrar cada ocorrência com data, horário, informações do veículo e uma fotografia do motorista.
+    \item Armazenar os registros no próprio equipamento, de modo que não sejam perdidos em caso de falta de energia ou de conexão.
+    \item Enviar os registros a um servidor sempre que houver conexão disponível, pela rede Wi-Fi ou pela rede de celular.
+    \item Disponibilizar um painel na internet para a consulta das ocorrências, das fotografias e do trajeto percorrido pelo veículo em um mapa.
+    \item Montar o equipamento em uma caixa com compartimentos para as placas eletrônicas e testá-lo em laboratório e em um veículo.
+\end{itemize}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figuras/overview.png}
+    \caption{Visão geral do V-GUARD.}
+    \label{fig:overview}
+\end{figure}
+
+

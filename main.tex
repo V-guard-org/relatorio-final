@@ -1,0 +1,140 @@
+% !TeX program = xelatex
+% Adaptado do exemplo modelo_dissertacao.tex, fornecido na disciplina.
+% Autores do modelo: Hugo Vieira Neto e Diogo Rosa Kuiaski.
+% Colaboradores: César M. Vargas Benítez e Marcos Talau.
+\documentclass[openright]{normas-utf-tex}
+
+\usepackage[T1]{fontenc}
+\usepackage{url}
+\usepackage[alf,abnt-emphasize=bf,bibjustif,recuo=0cm,abnt-etal-cite=2,abnt-etal-list=0,abnt-url-package=url]{abntcite}
+\usepackage[brazil]{babel}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage{graphicx}
+\usepackage{times}
+\usepackage{float}
+\usepackage{lastpage}
+
+% Como o documento não usa \chapter, ajusta a numeração para que \section seja o nível principal.
+\makeatletter
+\renewcommand\thesection{\arabic{section}}
+\renewcommand\thesubsection{\thesection.\arabic{subsection}}
+\renewcommand\thesubsubsection{\thesubsection.\arabic{subsubsection}}
+
+% Ficha catalográfica: a versão local de normas-utf-tex.cls não define estes comandos.
+\newcommand{\fichacatpum}[1]{\def\FCpum{#1}}
+\newcommand{\fichacatautor}[1]{\def\FCautor{#1}}
+\newcommand{\fichacatpgbib}[1]{\def\FCpgbib{#1}}
+\newcommand{\fichacatpalcha}[1]{\def\FCpalcha{#1}}
+\newcommand{\fichacatpdois}[1]{\def\FCpdois{#1}}
+\newcommand{\fichacatbib}[1]{\def\FCbib{#1}}
+\newcommand{\fichacat}{%
+	\clearpage
+	\thispagestyle{empty}
+	\vspace*{\fill}
+	\begin{center}\large Dados Internacionais de Catalogação na Publicação\end{center}
+	\hrule\medskip
+	{\footnotesize\begin{espacosimples}\setlength{\parindent}{0pt}%
+		\begin{minipage}[t]{1.2cm}\FCpum\end{minipage}%
+		\begin{minipage}[t]{\dimexpr\textwidth-1.2cm\relax}
+			\FCautor\par
+			\hspace*{2em}\ABNTtitulodata\ / {\def\\{, }\ABNTautordata}. -- \ABNTdatadata.\par
+			\hspace*{1em}\pageref{LastPage} f. : il. ; 30 cm\par\medskip
+			\hspace*{1em}Orientadores: \ABNTorientadordata.\par
+			\hspace*{1em}\UTFPRdocumentodata\ -- \ABNTinstituicaodata. \UTFPRprogramadata. \ABNTlocaldata, \ABNTdatadata.\par
+			\hspace*{1em}Bibliografia: f. \FCpgbib.\par\medskip
+			\hspace*{1em}\FCpalcha\par\bigskip
+			\hfill\FCpdois\par
+		\end{minipage}
+	\end{espacosimples}}\par\medskip
+	\hrule
+	\begin{center}\large\FCbib\end{center}
+	\vspace{3cm}
+	\clearpage
+}
+% Marca a primeira página das referências (hook interno do thebibliography, após o título).
+\g@addto@macro\@openbib@code{\label{bibstart}}
+
+% Quadros: float e lista, no mesmo padrão da lista de tabelas da classe.
+\newfloat{quadro}{htbp}{loq}
+\floatname{quadro}{Quadro}
+\newcommand{\listadequadros}{%
+	\pretextualchapter{LISTA DE QUADROS}
+	\begin{espacosimples}
+	\@starttoc{loq}
+	\end{espacosimples}
+}
+\newcommand*{\l@quadro}[2]{%
+	\leftskip 3.4em
+	\rightskip 1.8em
+	\parfillskip -\rightskip
+	\parindent 0em
+	\@tempdima 2.8em
+	--\advance\leftskip \@tempdima \null\nobreak\hskip -\leftskip
+	{\MakeUppercase{Quadro} \normalfont #1}\nobreak \tabfillnum{#2}
+}
+\makeatother
+
+\instituicao{Universidade Tecnológica Federal do Paraná}
+\programa{Oficinas de Integração 2}
+\documento{Relatório final}
+\titulo{V-GUARD}
+\title{V-GUARD}
+\autor{Nicolas Rossi Gariba \\ Pedro Eugênio Marin do Nascimento \\ Isabela Bella Bortoleto \\ Thiago Moreira Gomes de Lima}
+\cita{GARIBA, Nicolas Rossi; NASCIMENTO, Pedro Eugênio Marin do; BORTOLETO, Isabela Bella; LIMA, Thiago Moreira Gomes de}
+\palavraschave{Visão computacional. Sistemas embarcados. Raspberry Pi.}
+\keywords{Computer vision. Embedded systems. Raspberry Pi.}
+\comentario{Relatório final apresentado à disciplina de Oficinas de Integração 2 da Universidade Tecnológica Federal do Paraná.}
+\orientador{Prof. César M. Vargas Benítez e Prof. Daniel Rossato}
+\local{Curitiba}
+\data{2026}
+
+\begin{document}
+
+\capa
+\folhaderosto
+
+% A ficha catalografica eh impressa no verso da folha de rosto
+\fichacatpum{} % codigo Cutter: atribuido pela biblioteca
+\fichacatautor{Gariba, Nicolas Rossi}
+\fichacatpgbib{\pageref{bibstart}-\pageref{bibend}}
+\fichacatpalcha{1. Visão computacional. 2. Sistemas embarcados. 3. Raspberry Pi.}
+\fichacatpdois{CDD (23. ed.) 006.37}
+\fichacatbib{Biblioteca da UTFPR, Câmpus Curitiba}
+\fichacat
+
+%TODO: Será que precisa?
+% \begin{dedicatoria}
+% Texto da dedicat\'oria.
+% \end{dedicatoria}
+
+\begin{agradecimentos}
+Ao Laboratório PROTO da Universidade Tecnológica Federal do Paraná, pela disponibilização do espaço e dos equipamentos para a impressão 3D das peças do protótipo.
+
+Ao Prof. César M. Vargas Benítez, pela orientação e pelo apoio ao longo de todo o desenvolvimento deste projeto, contribuindo com sugestões e direcionamentos que foram fundamentais para a realização do trabalho.
+\end{agradecimentos}
+
+%TODO: Será que precisa? 2
+% \begin{epigrafe}
+% Texto da ep\'igrafe.
+% \end{epigrafe}
+
+\input{secoes/resumo}
+
+% Listas: pela NBR 14724 vêm depois do resumo/abstract e antes do sumário
+\listadefiguras
+%\listadetabelas
+%\listadequadros
+%\listadesiglas
+%\listadesimbolos
+
+\sumario
+
+\input{secoes/introducao}
+\input{secoes/desenvolvimento}
+\input{secoes/resultados}
+\input{secoes/conclusao}
+
+\bibliography{referencias}
+\label{bibend}
+
+\end{document}

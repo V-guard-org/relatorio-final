@@ -1,0 +1,80 @@
+\subsection{Visão computacional}
+\label{sec:visao-computacional}
+
+Uma câmera voltada para o condutor fornece imagens à Raspberry Pi 4B. A placa processa os quadros localmente para identificar os sinais visuais principais: bocejo sustentado, fechamentos oculares e desvios prolongados da cabeça. O processamento das imagens e a geração do evento é elucidado na Figura~\ref{fig:fluxo-visao}.
+
+\begin{figure}[!htbp]
+    \centering
+    \caption{Fluxo de processamento da visão computacional}
+    \label{fig:fluxo-visao}
+    {\setlength{\fboxsep}{2pt}
+    \fbox{\parbox[c][12mm][c]{.155\linewidth}{\centering\footnotesize Câmera\\Quadros}}
+    \(\rightarrow\)
+    \fbox{\parbox[c][12mm][c]{.155\linewidth}{\centering\footnotesize MediaPipe\\Pontos faciais}}
+    \(\rightarrow\)
+    \fbox{\parbox[c][12mm][c]{.155\linewidth}{\centering\footnotesize Geometria\\Olhos, boca e cabeça}}
+    \(\rightarrow\)
+    \fbox{\parbox[c][12mm][c]{.155\linewidth}{\centering\footnotesize Detector\\Limiares e tempo}}
+    \(\rightarrow\)
+    \fbox{\parbox[c][12mm][c]{.155\linewidth}{\centering\footnotesize Gerenciador\\Evento e foto}}\par}
+    \fonte{Autoria própria.}
+\end{figure}
+
+\subsubsection{Extração de métricas faciais}
+
+O MediaPipe Face Landmarker fornece as coordenadas dos pontos de referência faciais (\textit{facial landmarks}) \cite{mediapipe-face}. Para medir distâncias na imagem, a aplicação converte as coordenadas normalizadas \((x_n,y_n)\) em pixels, por meio da relação \((x,y)=(Wx_n,Hy_n)\), em que \(W\) e \(H\) são a largura e a altura do quadro. A conversão coloca as medidas horizontais e verticais na mesma unidade.
+
+A razão de aspecto ocular (\textit{eye aspect ratio}, EAR) é calculada para cada olho. A razão de aspecto bucal (\textit{mouth aspect ratio}, MAR) usa a abertura entre os lábios e a largura entre as comissuras. A Figura~\ref{fig:pontos-ear-mar} mostra exemplos dos pontos usados nessas medidas. No painel da boca, \(P_1,P_2,P_3,P_4\) correspondem a \(U,D,L,R\), respectivamente, na Equação~\eqref{eq:ear-mar}. Nessa equação, \(\lVert A-B\rVert\) representa a distância euclidiana, em pixels, entre dois pontos. A divisão da abertura pela largura reduz o efeito de mudanças uniformes de escala na imagem \cite{soukupova-cech-2016,thampi2024}.
+
+\begin{figure}[!htbp]
+    \centering
+    \caption{Pontos de referência para medir a abertura do olho e da boca}
+    \label{fig:pontos-ear-mar}
+    \begin{minipage}[c]{.54\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figuras/ear-zambrano-2026.jpg}\\
+        \footnotesize (a) Olho aberto e fechado
+    \end{minipage}\hfill
+    \begin{minipage}[c]{.42\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figuras/mar-thampi-2024.png}\\
+        \footnotesize (b) Abertura e largura da boca
+    \end{minipage}
+    \fonte{(a) Figura 3 de \citeonline{zambrano2026}. (b) Recorte da Figura 8 de \citeonline{thampi2024}.\\
+    Licença CC BY 4.0 para ambos os painéis ({\normalfont\url{https://creativecommons.org/licenses/by/4.0/}}).}
+\end{figure}
+
+
+\begin{equation}
+    \mathrm{EAR} =
+    \frac{\lVert P_2-P_6\rVert+\lVert P_3-P_5\rVert}{2\lVert P_1-P_4\rVert},
+    \qquad
+    \mathrm{MAR}=\frac{\lVert U-D\rVert}{\lVert L-R\rVert}.
+    \label{eq:ear-mar}
+\end{equation}
+
+A aplicação calcula essas duas razões a partir das coordenadas fornecidas pelo MediaPipe.
+
+\subsubsection{Estimativa da orientação da cabeça}
+
+Na estimativa da orientação da cabeça (\textit{head pose estimation}), são associados seis pontos da imagem a um modelo facial tridimensional de referência. Os pontos correspondem à ponta do nariz, ao queixo, aos cantos externos dos olhos e às comissuras da boca. A Equação~\eqref{eq:projecao-pnp} descreve a projeção de um ponto tridimensional \(\mathbf{X}\) sobre a imagem, na posição \((u,v)\). Nessa relação, \(K\) representa os parâmetros internos da câmera, \(R\) é a rotação, \(\mathbf{t}\) é a translação e \(s\) é o fator de escala da projeção \cite{opencv-pnp}.
+
+\begin{equation}
+    s\begin{bmatrix}u\\v\\1\end{bmatrix}
+    = K\bigl(R\mathbf{X}+\mathbf{t}\bigr).
+    \label{eq:projecao-pnp}
+\end{equation}
+
+O OpenCV já fornece a solução numérica na função \texttt{solvePnP}. A função estima a rotação e a translação que melhor aproximam os pontos projetados dos pontos observados. O OpenCV também fornece as operações usadas para obter a matriz de rotação e os ângulos a partir desse resultado. No protótipo, os parâmetros internos são aproximados a partir das dimensões do quadro e a distorção da lente é assumida nula. A calibração guiada mede a postura do condutor voltado para a frente, de modo que o desvio seja calculado em relação a essa postura mesmo com a câmera montada lateralmente \cite{opencv-pnp}.
+
+\subsubsection{Critérios de detecção e registro}
+
+O detector mede a duração das condições em segundos, o que mantém o critério temporal quando a taxa de processamento varia.
+
+O detector usa a abertura da boca e sua duração para sinalizar um possível bocejo. O limiar de \(0{,}60\) para a razão de aspecto bucal exige que a abertura entre os lábios supere 60\% da largura da boca na imagem. A duração mínima de \(1{,}5\,\mathrm{s}\) busca evitar o disparo por aberturas breves, como as da fala. Quando os dois critérios são atendidos, o sistema registra o evento na categoria \textit{fadiga}. Estudos que usam essa razão descrevem variações entre indivíduos e a possibilidade de confusão com fala ou riso \cite{albadawi2023,zambrano2026}. Os valores adotados no protótipo são parâmetros iniciais. A adequação desses valores permanece por avaliar com gravações representativas.
+
+Para sinalizar distração, a rotação horizontal (\textit{yaw}) ou a inclinação vertical (\textit{pitch}) da cabeça precisa ultrapassar, em módulo, \(25^\circ\) ou \(20^\circ\), respectivamente, por pelo menos \(2\,\mathrm{s}\). Os ângulos são medidos a partir da postura de referência. A exigência de duração busca tolerar movimentos breves, como a consulta ao retrovisor. A orientação da cabeça é um indicador indireto de atenção, e a calibração reduz o efeito do ângulo de montagem sobre a referência. Com um perfil ocular válido, uma redução sustentada da razão de aspecto ocular pode reforçar a pontuação de uma distração já detectada \cite{zambrano2026}.
+
+Quando a regra de fadiga ou distração é atendida, a visão sinaliza o evento uma vez por episódio. O quadro original é codificado em JPEG, sem as marcações de depuração, e enviado ao processo principal junto com o tipo de evento, o instante e a pontuação. O processo principal encaminha esses dados ao gerenciador de eventos, que realiza o armazenamento local e associa a telemetria disponível.
+
+A versão integrada também sinaliza a ausência de rosto a cada minuto em que a condição persiste. O gerenciador só registra esse evento se a velocidade recente superar \(3\,\mathrm{km/h}\), usando a leitura de OBD-II ou, se indisponível, a do GNSS. Após um registro, o intervalo mínimo até outro evento do mesmo tipo é de cinco minutos.
