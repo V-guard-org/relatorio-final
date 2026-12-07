@@ -3,7 +3,7 @@
 
 Uma câmera voltada para o condutor fornece imagens à Raspberry Pi 4B. A placa processa os quadros localmente para identificar os sinais visuais principais: bocejo sustentado, fechamentos oculares e desvios prolongados da cabeça. O processamento das imagens e a geração do evento é elucidado na Figura~\ref{fig:fluxo-visao}.
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
     \centering
     \caption{Fluxo de processamento da visão computacional}
     \label{fig:fluxo-visao}
@@ -26,7 +26,7 @@ O MediaPipe Face Landmarker fornece as coordenadas dos pontos de referência fac
 
 A razão de aspecto ocular (\textit{eye aspect ratio}, EAR) é calculada para cada olho. A razão de aspecto bucal (\textit{mouth aspect ratio}, MAR) usa a abertura entre os lábios e a largura entre as comissuras. A Figura~\ref{fig:pontos-ear-mar} mostra exemplos dos pontos usados nessas medidas. No painel da boca, \(P_1,P_2,P_3,P_4\) correspondem a \(U,D,L,R\), respectivamente, na Equação~\eqref{eq:ear-mar}. Nessa equação, \(\lVert A-B\rVert\) representa a distância euclidiana, em pixels, entre dois pontos. A divisão da abertura pela largura reduz o efeito de mudanças uniformes de escala na imagem \cite{soukupova-cech-2016,thampi2024}.
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
     \centering
     \caption{Pontos de referência para medir a abertura do olho e da boca}
     \label{fig:pontos-ear-mar}
