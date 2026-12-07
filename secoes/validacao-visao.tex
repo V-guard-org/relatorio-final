@@ -1,7 +1,56 @@
 \subsection{Ensaios de visão computacional}
 \label{sec:validacao-visao}
 
-Inserir testes atuais
-
 %%houve um erro da cam no carro específico de teste, o voyage: a comunicação é intermitente. Mas o projeto funcionou perfeitamente em outros carros.
 
+% Descrever o procedimento: quem, onde, quantas repetições de cada roteiro.
+
+A Tabela~\ref{tab:deteccao-camera} compara a detecção facial com cada câmera, e a Tabela~\ref{tab:dia-noite} compara as condições de dia e de noite.
+
+\begin{table}[H]
+    \centering
+    \caption{Detecção facial com cada câmera.}
+    \label{tab:deteccao-camera}
+    \begin{tabular}{lccc}
+        \hline
+        Câmera & Tentativas & Detectados & Taxa (\%) \\
+        \hline
+        OV5647 (IR) & -- & -- & -- \\
+        \textit{Webcam} & -- & -- & -- \\
+        \hline
+    \end{tabular}
+    \fonte{Autoria própria.}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \caption{Detecção de dia e de noite.}
+    \label{tab:dia-noite}
+    \begin{tabular}{lccc}
+        \hline
+        Condição & Tentativas & Detectados & Taxa (\%) \\
+        \hline
+        Dia & -- & -- & -- \\
+        Noite & -- & -- & -- \\
+        \hline
+    \end{tabular}
+    \fonte{Autoria própria.}
+\end{table}
+
+As Figuras~\ref{fig:ear-mar-tempo} e~\ref{fig:yaw-pitch-tempo} mostram a evolução das métricas durante um ensaio.
+
+\begin{figure}[H]
+    \centering
+    \caption{EAR e MAR ao longo do tempo.}
+    \label{fig:ear-mar-tempo}
+    \pendente{gráfico EAR/MAR \(\times\) tempo, com o limiar de 0,60 e o evento marcado}
+    \fonte{Autoria própria.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \caption{\textit{Yaw} e \textit{pitch} ao longo do tempo.}
+    \label{fig:yaw-pitch-tempo}
+    \pendente{gráfico \textit{yaw}/\textit{pitch} \(\times\) tempo, com os limiares de 25° e 20°}
+    \fonte{Autoria própria.}
+\end{figure}

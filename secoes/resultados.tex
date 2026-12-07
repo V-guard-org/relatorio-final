@@ -4,5 +4,35 @@ O teste de hospedagem registrou duas requisições de saúde enviadas pela Raspb
 
 \input{secoes/validacao-visao}
 
-% Para cada ensaio, registrar a configuração, o procedimento e o resultado observado.
-% Completar os ensaios de montagem, comunicação entre placas e fluxo completo.
+\subsection{Ensaio de corte de energia}
+\label{sec:corte-energia}
+
+Para verificar o objetivo de não perder registros, a alimentação foi interrompida de forma repentina durante o funcionamento. A Tabela~\ref{tab:corte-energia} apresenta o número de tentativas e os registros perdidos e corrompidos.
+
+% Descrever o procedimento: em que momento a energia foi cortada e como os registros foram conferidos.
+
+\begin{table}[H]
+    \centering
+    \caption{Resultados do corte repentino de energia.}
+    \label{tab:corte-energia}
+    \begin{tabular}{lccc}
+        \hline
+        Ensaio & Tentativas & Registros perdidos & Registros corrompidos \\
+        \hline
+        -- & -- & -- & -- \\
+        \hline
+    \end{tabular}
+    \fonte{Autoria própria.}
+\end{table}
+
+\subsection{Ensaio de envio após reconexão}
+\label{sec:ensaio-reconexao}
+
+% Desligar a rede, provocar eventos, religar e conferir no painel se todos chegaram, sem duplicatas.
+[Pendente: eventos gerados sem conexão, eventos recebidos após a reconexão e duplicatas.]
+
+\subsection{Ensaio da comunicação entre o ESP32 e a Raspberry Pi}
+\label{sec:ensaio-serial}
+
+% Lacunas de sequência e linhas inválidas no leitor serial; leitura CAN intermitente no Voyage e normal em outros veículos.
+[Pendente: linhas recebidas, lacunas de sequência e linhas inválidas, por veículo.]

@@ -3,7 +3,15 @@
 \subsection{Arquitetura do sistema}
 \label{sec:arquitetura}
 
-O V-GUARD integra a aquisição de imagens da cabine, a leitura de sensores e a consulta remota de eventos. A Raspberry Pi 4B é responsável pelo processamento de imagens e comunicação com servidor e ESP32. A câmera OV5647 fornece imagens pela interface CSI, o ESP32 envia dados do veículo e do acelerômetro por uma conexão serial via USB, e um leitor dedicado na Raspberry Pi recebe a posição e a velocidade do receptor do sistema global de navegação por satélite (GNSS). A Figura~\ref{fig:arquitetura-vguard} mostra a arquitetura geral do V-GUARD.
+O V-GUARD integra a aquisição de imagens da cabine, a leitura de sensores e a consulta remota de eventos. A Raspberry Pi 4B é responsável pelo processamento de imagens e comunicação com servidor e ESP32. A câmera OV5647 fornece imagens pela interface CSI, o ESP32 envia dados do veículo e do acelerômetro por uma conexão serial via USB, e um leitor dedicado na Raspberry Pi recebe a posição e a velocidade do receptor do sistema global de navegação por satélite (GNSS). A Figura~\ref{fig:funcional} mostra o diagrama funcional do V-GUARD, e a Figura~\ref{fig:arquitetura-vguard} mostra o seu comportamento geral.
+
+\begin{figure}[H]
+    \centering
+    \caption{Diagrama funcional do V-GUARD.}
+    \label{fig:funcional}
+    \includegraphics[width=\linewidth]{figuras/diagramas/funcional.png}
+    \fonte{Autoria própria.}
+\end{figure}
 
 \begin{figure}[H]
     \centering

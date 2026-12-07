@@ -53,7 +53,15 @@ A razão de aspecto ocular (\textit{eye aspect ratio}, EAR) é calculada para ca
     \label{eq:ear-mar}
 \end{equation}
 
-A aplicação calcula essas duas razões a partir das coordenadas fornecidas pelo MediaPipe.
+A aplicação calcula essas duas razões a partir das coordenadas fornecidas pelo MediaPipe. A Figura~\ref{fig:quadro-mediapipe} mostra um quadro real com os pontos detectados.
+
+\begin{figure}[H]
+    \centering
+    \caption{Quadro real com os pontos do MediaPipe.}
+    \label{fig:quadro-mediapipe}
+    \pendente{quadro real com os pontos do MediaPipe desenhados}
+    \fonte{Autoria própria.}
+\end{figure}
 
 \subsubsection{Estimativa da orientação da cabeça}
 
@@ -77,7 +85,26 @@ Para sinalizar distração, a rotação horizontal (\textit{yaw}) ou a inclinaç
 
 Quando a regra de fadiga ou distração é atendida, a visão sinaliza o evento uma vez por episódio. O quadro original é codificado em JPEG, sem as marcações de depuração, e enviado ao processo principal junto com o tipo de evento, o instante e a pontuação. O processo principal encaminha esses dados ao gerenciador de eventos, que realiza o armazenamento local e associa a telemetria disponível.
 
-A versão integrada também sinaliza a ausência de rosto a cada minuto em que a condição persiste. O gerenciador só registra esse evento se a velocidade recente superar \(3\,\mathrm{km/h}\), usando a leitura de OBD-II ou, se indisponível, a do GNSS. Após um registro, o intervalo mínimo até outro evento do mesmo tipo é de cinco minutos.
+A versão integrada também sinaliza a ausência de rosto a cada minuto em que a condição persiste. O gerenciador só registra esse evento se a velocidade recente superar \(3\,\mathrm{km/h}\), usando a leitura de OBD-II ou, se indisponível, a do GNSS. Após um registro, o intervalo mínimo até outro evento do mesmo tipo é de cinco minutos. A Tabela~\ref{tab:parametros-detector} reúne os parâmetros adotados.
+
+\begin{table}[H]
+    \centering
+    \caption{Parâmetros do detector.}
+    \label{tab:parametros-detector}
+    \begin{tabular}{lll}
+        \hline
+        Evento & Critério & Duração mínima \\
+        \hline
+        Fadiga & MAR \(>0{,}60\) & \(1{,}5\,\mathrm{s}\) \\
+        Distração & \(|\textit{yaw}|>25^\circ\) ou \(|\textit{pitch}|>20^\circ\) & \(2\,\mathrm{s}\) \\
+        Ausência de rosto & sem rosto e velocidade \(>3\,\mathrm{km/h}\) & \(60\,\mathrm{s}\) \\
+        \hline
+        \multicolumn{3}{l}{Interrupções menores que \(0{,}15\,\mathrm{s}\) não reiniciam a contagem.} \\
+        \multicolumn{3}{l}{Intervalo entre eventos do mesmo tipo: \(5\,\mathrm{s}\) (fadiga e distração) e \(5\,\mathrm{min}\) (ausência de rosto).} \\
+        \hline
+    \end{tabular}
+    \fonte{Autoria própria.}
+\end{table}
 
 A Figura~\ref{fig:diag-visao} resume esse comportamento: a calibração, a ausência de rosto e o acompanhamento simultâneo da boca e da cabeça. Durante a calibração e a conferência nenhum evento é registrado. Durante um bocejo prolongado a distração não é registrada, pois a fadiga tem prioridade, e interrupções menores que \(0{,}15\,\mathrm{s}\) não reiniciam a contagem.
 
