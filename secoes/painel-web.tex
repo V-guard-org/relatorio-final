@@ -4,13 +4,11 @@
 % Espaço reservado: troque por \includegraphics[width=.9\linewidth]{figuras/painel-xxx.png}
 \providecommand{\espacoimagem}[1]{\fbox{\parbox[c][6cm][c]{.9\linewidth}{\centering\textit{[Captura de tela: #1]}}}}
 
-Os registros produzidos pelo V-GUARD somente cumprem a sua finalidade quando chegam a quem pode agir sobre eles, como gestores de frotas e responsáveis por empresas de transporte. Por esse motivo, o projeto inclui um servidor remoto, que recebe e armazena os dados enviados pela Raspberry Pi, e um painel \textit{web}, que os apresenta de forma organizada em qualquer navegador.
+Para que os registros cheguem a quem pode agir sobre eles, o V-GUARD conta com um servidor remoto e um painel \textit{web}. O servidor é uma máquina virtual Ubuntu na Oracle Cloud, que executa a API, desenvolvida com o FastAPI, e o banco PostgreSQL, acessíveis pelo endereço \url{https://vguard-projeto.mytunnel.org/} por meio de um túnel com HTTPS.
 
-Nesse contexto, o servidor foi implantado em uma máquina virtual Ubuntu na Oracle Cloud, na qual são executados a API, desenvolvida com o FastAPI, e o banco de dados PostgreSQL. A escolha de uma infraestrutura em nuvem justifica-se pela necessidade de manter o serviço disponível de forma contínua, sem depender dos computadores da equipe. O sistema é acessado publicamente pelo endereço \url{https://vguard-projeto.mytunnel.org/}, por meio de um túnel que expõe a aplicação com HTTPS, de modo que as informações trafegam cifradas entre o veículo, o servidor e o navegador.
+A Raspberry Pi envia à API a saúde do equipamento, a telemetria, os eventos e as fotografias. O servidor guarda apenas o resumo criptográfico (\textit{hash}) do código de cada dispositivo e descarta reenvios já registrados, o que é necessário diante da conexão intermitente.
 
-A Raspberry Pi envia ao servidor, por rotas específicas da API, o estado de saúde do equipamento, a telemetria, os eventos e as respectivas fotografias. Cada dispositivo identifica-se por um código de acesso próprio, do qual o servidor armazena apenas o resumo criptográfico (\textit{hash} SHA-256), o que impede o reaproveitamento do código caso o banco de dados seja exposto. Além disso, o reenvio de um evento ou de um lote de telemetria não gera registros duplicados, característica essencial para um equipamento que opera com conexão intermitente e repete os envios até obter a confirmação do servidor. As fotografias, por sua vez, são gravadas em disco, e o banco de dados guarda somente a referência a cada arquivo.
-
-O painel \textit{web} consiste em uma única página, servida pela própria API, que utiliza a biblioteca Leaflet, com mapas do OpenStreetMap, e a biblioteca Chart.js para a construção dos gráficos. Como as fotografias registradas expõem o rosto dos motoristas, o acesso à página exige usuário e senha. A tela inicial, apresentada na Figura~\ref{fig:painel-frota}, reúne a visão da frota: o número de veículos, os que estão em movimento, os que estão sem contato e os alertas das últimas 24 horas, além da última posição de cada carro no mapa.
+O painel, protegido por usuário e senha por exibir o rosto dos motoristas, apresenta a situação da frota e a última posição de cada veículo, como mostra a Figura~\ref{fig:painel-frota}.
 
 \begin{figure}[H]
     \centering
@@ -20,7 +18,7 @@ O painel \textit{web} consiste em uma única página, servida pela própria API,
     \fonte{Autoria própria.}
 \end{figure}
 
-Ao selecionar um veículo, abre-se a tela detalhada, mostrada na Figura~\ref{fig:painel-carro}. Nela, o painel apresenta a saúde do equipamento, como o espaço ocupado no cartão de memória, o tipo de conexão, o último contato e a temperatura da Raspberry Pi, além dos dados do motor obtidos pela porta OBD-II e da lista de eventos classificados como fadiga, distração ou ausência de rosto.
+Ao selecionar um carro, o painel mostra a saúde do equipamento, os dados do motor e os eventos de fadiga, distração ou ausência de rosto (Figura~\ref{fig:painel-carro}).
 
 \begin{figure}[H]
     \centering
@@ -30,7 +28,7 @@ Ao selecionar um veículo, abre-se a tela detalhada, mostrada na Figura~\ref{fig
     \fonte{Autoria própria.}
 \end{figure}
 
-Ao escolher um evento, o painel exibe a fotografia do motorista, as leituras dos sensores no instante da ocorrência e um gráfico com a janela de dez segundos antes e depois, como ilustra a Figura~\ref{fig:painel-evento}. Simultaneamente, o mapa destaca o ponto do trajeto em que o evento ocorreu, o que permite relacionar o comportamento do condutor ao local e à velocidade do veículo. A página consulta o servidor a cada dez segundos, e filtros de período, de uma hora a sete dias, delimitam o intervalo analisado.
+Cada evento traz a fotografia, as leituras no instante da ocorrência, a janela de dez segundos antes e depois e o ponto do trajeto no mapa (Figura~\ref{fig:painel-evento}).
 
 \begin{figure}[H]
     \centering
@@ -40,4 +38,4 @@ Ao escolher um evento, o painel exibe a fotografia do motorista, as leituras dos
     \fonte{Autoria própria.}
 \end{figure}
 
-Dessa forma, o painel converte os registros brutos do equipamento em informação acessível à distância, o que atende ao objetivo de disponibilizar as ocorrências, as fotografias e o trajeto percorrido para consulta remota. Consequentemente, o gestor deixa de depender da ocorrência de um acidente para tomar conhecimento dos episódios de risco e passa a dispor de subsídios para adotar medidas preventivas.
+Dessa forma, o painel cumpre o objetivo de disponibilizar as ocorrências para consulta remota e permite ao gestor agir antes que um acidente aconteça.
