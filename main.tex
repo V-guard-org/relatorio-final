@@ -27,6 +27,7 @@
 \newcommand{\fichacatpalcha}[1]{\def\FCpalcha{#1}}
 \newcommand{\fichacatpdois}[1]{\def\FCpdois{#1}}
 \newcommand{\fichacatbib}[1]{\def\FCbib{#1}}
+\newcommand{\fichacatorient}[1]{\def\FCorient{#1}}
 \newcommand{\fichacat}{%
 	\clearpage
 	\thispagestyle{empty}
@@ -37,9 +38,9 @@
 		\begin{minipage}[t]{1.2cm}\FCpum\end{minipage}%
 		\begin{minipage}[t]{\dimexpr\textwidth-1.2cm\relax}
 			\FCautor\par
-			\hspace*{2em}\ABNTtitulodata\ / {\def\\{, }\ABNTautordata}. -- \ABNTdatadata.\par
+			\hspace*{2em}\ABNTtitulodata\ / {\def\\{\unskip, \ignorespaces}\ABNTautordata}. -- \ABNTdatadata.\par
 			\hspace*{1em}\pageref{LastPage} f. : il. ; 30 cm\par\medskip
-			\hspace*{1em}Orientadores: \ABNTorientadordata.\par
+			\hspace*{1em}Orientadores: \FCorient.\par
 			\hspace*{1em}\UTFPRdocumentodata\ -- \ABNTinstituicaodata. \UTFPRprogramadata. \ABNTlocaldata, \ABNTdatadata.\par
 			\hspace*{1em}Bibliografia: f. \FCpgbib.\par\medskip
 			\hspace*{1em}\FCpalcha\par\bigskip
@@ -96,8 +97,9 @@
 % A ficha catalografica eh impressa no verso da folha de rosto
 \fichacatpum{} % codigo Cutter: atribuido pela biblioteca
 \fichacatautor{Gariba, Nicolas Rossi}
-\fichacatpgbib{\pageref{bibstart}-\pageref{bibend}}
-\fichacatpalcha{1. Visão computacional. 2. Sistemas embarcados. 3. Raspberry Pi.}
+\fichacatpgbib{\pageref{bibstart}-\pageref{LastPage}}
+\fichacatorient{César M. Vargas Benítez, Daniel Rossato}
+\fichacatpalcha{1. Visão computacional. 2. Sistemas embarcados. 3. Raspberry Pi. I.~Nascimento, Pedro Eugênio Marin do. II.~Bortoleto, Isabela Bella. III.~Lima, Thiago Moreira Gomes de. IV.~Vargas Benítez, César M., orient. V.~Rossato, Daniel, orient. VI.~Universidade Tecnológica Federal do Paraná. Oficinas de Integração 2. VII.~Título.}
 \fichacatpdois{CDD (23. ed.) 006.37}
 \fichacatbib{Biblioteca da UTFPR, Câmpus Curitiba}
 \fichacat
@@ -129,12 +131,19 @@ Ao Prof. César M. Vargas Benítez, pela orientação e pelo apoio ao longo de t
 
 \sumario
 
+% A classe só liga a numeração no primeiro \chapter depois do sumário; como o
+% documento usa \section, a parte textual começa aqui, do mesmo jeito.
+\makeatletter
+\if@openright\cleardoublepage\else\clearpage\fi
+\ABNTBeginOfTextualPart
+\pagestyle{\chaptertitlepagestyle}
+\makeatother
+
 \input{secoes/introducao}
 \input{secoes/desenvolvimento}
 \input{secoes/resultados}
 \input{secoes/conclusao}
 
 \bibliography{referencias}
-\label{bibend}
 
 \end{document}
