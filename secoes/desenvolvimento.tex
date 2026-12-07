@@ -9,9 +9,11 @@ O V-GUARD integra a aquisição de imagens da cabine, a leitura de sensores e a 
     \centering
     \caption{Visão Geral do V-GUARD, em \textit{statecharts}.}
     \label{fig:arquitetura-vguard}
-    \includegraphics[width=.93\linewidth,height=.5\textheight,keepaspectratio]{figuras/visaogeralVguard.png}
+    \includegraphics[width=.93\linewidth,height=.5\textheight,keepaspectratio]{figuras/diagramas/01_sistema.png}
     \fonte{Elaboração própria.}
 \end{figure}
+
+As quatro regiões do estado ``Funcionando'' operam em paralelo, de modo que uma falha da câmera ou da detecção não interrompe a leitura dos dados do veículo. A telemetria e o estado do dispositivo são enviados apenas uma vez, enquanto cada evento é reenviado até que o servidor confirme a fotografia. Os registros já gravados no cartão são preservados em caso de falta de energia.
 
 Na Raspberry Pi, o \textit{software} do repositório \texttt{integracao} separa a visão computacional do processo principal. O módulo \texttt{vision/} executa o processamento de imagens em um ambiente Python~3.11 compatível com o MediaPipe utilizado na placa. O programa principal (\texttt{vguard.py}) coordena os leitores de sensores, o gerenciador de eventos e a comunicação com o servidor. O processo de visão envia o tipo, o instante, a pontuação e o quadro em JPEG por um canal local entre processos. Essa separação permite reiniciar o processo de visão após uma falha sem interromper a aquisição de telemetria.
 

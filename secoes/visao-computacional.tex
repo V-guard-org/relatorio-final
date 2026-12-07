@@ -78,3 +78,13 @@ Para sinalizar distração, a rotação horizontal (\textit{yaw}) ou a inclinaç
 Quando a regra de fadiga ou distração é atendida, a visão sinaliza o evento uma vez por episódio. O quadro original é codificado em JPEG, sem as marcações de depuração, e enviado ao processo principal junto com o tipo de evento, o instante e a pontuação. O processo principal encaminha esses dados ao gerenciador de eventos, que realiza o armazenamento local e associa a telemetria disponível.
 
 A versão integrada também sinaliza a ausência de rosto a cada minuto em que a condição persiste. O gerenciador só registra esse evento se a velocidade recente superar \(3\,\mathrm{km/h}\), usando a leitura de OBD-II ou, se indisponível, a do GNSS. Após um registro, o intervalo mínimo até outro evento do mesmo tipo é de cinco minutos.
+
+A Figura~\ref{fig:diag-visao} resume esse comportamento: a calibração, a ausência de rosto e o acompanhamento simultâneo da boca e da cabeça. Durante a calibração e a conferência nenhum evento é registrado. Durante um bocejo prolongado a distração não é registrada, pois a fadiga tem prioridade, e interrupções menores que \(0{,}15\,\mathrm{s}\) não reiniciam a contagem.
+
+\begin{figure}[H]
+    \centering
+    \caption{Monitoramento do motorista, em \textit{statecharts}.}
+    \label{fig:diag-visao}
+    \includegraphics[width=\linewidth,height=.6\textheight,keepaspectratio]{figuras/diagramas/03_visao.png}
+    \fonte{Autoria própria.}
+\end{figure}
