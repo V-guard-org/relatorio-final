@@ -1,40 +1,47 @@
 \subsection{Painel \textit{web} e servidor}
 \label{sec:painel-web}
 
-% Espaço reservado: troque por \includegraphics[width=.9\linewidth]{figuras/painel-xxx.png}
-\providecommand{\espacoimagem}[1]{\fbox{\parbox[c][6cm][c]{.9\linewidth}{\centering\textit{[Captura de tela: #1]}}}}
-
 Para que os registros cheguem a quem pode agir sobre eles, o V-GUARD conta com um servidor remoto e um painel \textit{web}. O servidor é uma máquina virtual Ubuntu na Oracle Cloud, que executa a API, desenvolvida com o FastAPI, e o banco PostgreSQL, acessíveis pelo endereço \url{https://vguard-projeto.mytunnel.org/} por meio de um túnel com HTTPS.
 
 A Raspberry Pi envia à API a saúde do equipamento, a telemetria, os eventos e as fotografias. O servidor guarda apenas o resumo criptográfico (\textit{hash}) do código de cada dispositivo e descarta reenvios já registrados, o que é necessário diante da conexão intermitente.
 
-O painel, protegido por usuário e senha por exibir o rosto dos motoristas, apresenta a situação da frota e a última posição de cada veículo, como mostra a Figura~\ref{fig:painel-frota}.
+O painel, protegido por usuário e senha por exibir o rosto dos motoristas, apresenta a situação da frota e a última posição de cada veículo, como mostra a Figura~\ref{fig:painel-frota}. Além do Voyage, que forneceu dados reais, a frota inclui veículos simulados, usados para demonstrar o painel; as Figuras~\ref{fig:painel-carro} a~\ref{fig:painel-trajeto} exibem um desses veículos.
 
 \begin{figure}[H]
     \centering
     \caption{Tela da frota no painel \textit{web}.}
     \label{fig:painel-frota}
-    \espacoimagem{tela da frota, com os cartões de resumo, a lista de veículos e o mapa}
+    \includegraphics[width=\linewidth]{figuras/painel-frota.png}
     \fonte{Autoria própria.}
 \end{figure}
 
-Ao selecionar um carro, o painel mostra a saúde do equipamento, os dados do motor e os eventos de fadiga, distração ou ausência de rosto (Figura~\ref{fig:painel-carro}).
+Ao selecionar um carro, o painel mostra a saúde do equipamento e os dados do motor obtidos pela porta OBD-II (Figura~\ref{fig:painel-carro}).
 
 \begin{figure}[H]
     \centering
-    \caption{Tela de um veículo no painel \textit{web}.}
+    \caption{Saúde do equipamento e dados do motor de um veículo simulado.}
     \label{fig:painel-carro}
-    \espacoimagem{tela de um veículo, com a saúde do equipamento, os dados do carro e a lista de eventos}
+    \includegraphics[width=\linewidth]{figuras/painel-carro.png}
     \fonte{Autoria própria.}
 \end{figure}
 
-Cada evento traz a fotografia, as leituras no instante da ocorrência, a janela de dez segundos antes e depois e o ponto do trajeto no mapa (Figura~\ref{fig:painel-evento}).
+Em seguida, o painel lista os eventos de fadiga, distração ou ausência de rosto. Cada evento traz a fotografia, as leituras no instante da ocorrência e a janela de dez segundos antes e depois (Figura~\ref{fig:painel-eventos}); por se tratar de um veículo simulado, a fotografia não é exibida.
 
 \begin{figure}[H]
     \centering
-    \caption{Detalhe de um evento no painel \textit{web}, com a fotografia, a janela de telemetria e o trajeto.}
-    \label{fig:painel-evento}
-    \espacoimagem{detalhe de um evento, com a fotografia, o gráfico de $\pm$10~s e o ponto no mapa}
+    \caption{Lista de eventos e detalhe de um evento de um veículo simulado.}
+    \label{fig:painel-eventos}
+    \includegraphics[width=\linewidth]{figuras/painel-carro2.png}
+    \fonte{Autoria própria.}
+\end{figure}
+
+Por fim, o mapa apresenta o trajeto percorrido, e os gráficos de telemetria mostram a velocidade e a rotação ao longo do período selecionado (Figura~\ref{fig:painel-trajeto}).
+
+\begin{figure}[H]
+    \centering
+    \caption{Trajetória e telemetria de um veículo simulado.}
+    \label{fig:painel-trajeto}
+    \includegraphics[width=\linewidth]{figuras/painel-evento.png}
     \fonte{Autoria própria.}
 \end{figure}
 
