@@ -137,6 +137,11 @@ Ao Prof. César M. Vargas Benítez, pela orientação e pelo apoio ao longo de t
 \if@openright\cleardoublepage\else\clearpage\fi
 \ABNTBeginOfTextualPart
 \pagestyle{\chaptertitlepagestyle}
+% Os contadores absolutos da classe sobem a cada elemento pré-textual; zerá-los
+% aqui faz figuras, tabelas e equações começarem em 1.
+\setcounter{absfigure}{0}
+\setcounter{abstable}{0}
+\setcounter{absequation}{0}
 \makeatother
 
 \input{secoes/introducao}
