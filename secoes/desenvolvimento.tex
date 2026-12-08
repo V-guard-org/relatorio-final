@@ -3,17 +3,38 @@
 \subsection{Arquitetura do sistema}
 \label{sec:arquitetura}
 
-O V-GUARD integra a aquisição de imagens da cabine, a leitura de sensores e a consulta remota de eventos. A Raspberry Pi 4B é responsável pelo processamento de imagens e comunicação com servidor e ESP32. A câmera OV5647 fornece imagens pela interface CSI, o ESP32 envia dados do veículo e do acelerômetro por uma conexão serial via USB, e um leitor dedicado na Raspberry Pi recebe a posição e a velocidade do receptor do sistema global de navegação por satélite (GNSS). A Figura~\ref{fig:funcional} mostra o diagrama funcional do V-GUARD, e a Figura~\ref{fig:arquitetura-vguard} mostra o seu comportamento geral.
+O V-GUARD integra a aquisição de imagens da cabine, a leitura de sensores e a consulta remota de eventos. A Raspberry Pi 4B é responsável pelo processamento de imagens e comunicação com servidor e ESP32. A câmera OV5647 fornece imagens pela interface CSI, o ESP32 envia dados do veículo e do acelerômetro por uma conexão serial via USB, e um leitor dedicado na Raspberry Pi recebe a posição e a velocidade do receptor do sistema global de navegação por satélite (GNSS). A Figura~\ref{fig:blocos} mostra o diagrama de blocos do V-GUARD, com os módulos de cada caixa, e a Figura~\ref{fig:arquitetura-vguard} mostra o seu comportamento geral.
 
 \begin{figure}[H]
     \centering
-    \caption{Diagrama funcional do V-GUARD.}
-    \label{fig:funcional}
+    \caption{Diagrama de blocos do V-GUARD.}
+    \label{fig:blocos}
     \includegraphics[width=\linewidth]{figuras/diagramas/diagrama_funcional.png}
     \fonte{Autoria própria.}
 \end{figure}
 
-O equipamento é dividido em duas caixas, ligadas por um cabo USB que transporta os dados do ESP32 e a sua alimentação de 5~V. Na caixa roxa, o ESP32 lê o barramento CAN do veículo pela tomada OBD-II, por meio do controlador MCP2515 e do transceptor TJA1050, com um conversor de nível entre os 3,3~V do ESP32 e os 5~V do módulo CAN. O ESP32 também lê o acelerômetro ADXL345 e grava os dados em seu próprio cartão microSD. Na caixa laranja, a Raspberry Pi~4 recebe as imagens da câmera voltada ao motorista, detecta os eventos e envia os registros pelo módulo A7670SA, que também fornece a posição por GPS. O carregador USB e o regulador LM2596 convertem os 12~V do veículo para alimentar a Raspberry Pi e o modem. A posição de cada caixa no veículo é mostrada na Figura~\ref{fig:posicao-caixas}.
+O equipamento é dividido em duas caixas, ligadas por um cabo USB que transporta os dados do ESP32 e a sua alimentação de 5~V. Os módulos utilizados são:
+
+\begin{itemize}
+    \item \textbf{Caixa roxa}, aquisição de dados do veículo:
+    \begin{itemize}
+        \item \textbf{ESP32:} microcontrolador que coordena a leitura dos sensores e envia os dados à Raspberry Pi pelo USB;
+        \item \textbf{MCP2515:} controlador CAN, que se comunica com o ESP32 por SPI;
+        \item \textbf{TJA1050:} transceptor que liga o controlador ao barramento CAN do veículo, na tomada OBD-II;
+        \item \textbf{Conversor de nível:} adapta os sinais entre os 3,3~V do ESP32 e os 5~V do módulo CAN;
+        \item \textbf{ADXL345:} acelerômetro de três eixos, ligado por I\textsuperscript{2}C, que mede a dinâmica do veículo;
+        \item \textbf{microSD:} grava localmente os dados lidos pelo ESP32.
+    \end{itemize}
+    \item \textbf{Caixa laranja}, processamento e comunicação:
+    \begin{itemize}
+        \item \textbf{Raspberry Pi 4:} processa as imagens da câmera, gerencia os eventos e envia os registros ao servidor;
+        \item \textbf{A7670SA:} modem 4G com GPS integrado, que fornece a conexão celular e a posição do veículo;
+        \item \textbf{Carregador USB e LM2596:} convertem os 12~V do veículo para os 5~V da Raspberry Pi e do modem.
+    \end{itemize}
+    \item \textbf{Fora das caixas:} a câmera, voltada ao motorista e ligada à Raspberry Pi.
+\end{itemize}
+
+A posição de cada caixa no veículo é mostrada na Figura~\ref{fig:posicao-caixas}.
 
 \begin{figure}[H]
     \centering
