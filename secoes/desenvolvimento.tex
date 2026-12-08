@@ -3,7 +3,7 @@
 \subsection{Arquitetura do sistema}
 \label{sec:arquitetura}
 
-O V-GUARD integra a aquisição de imagens da cabine, a leitura de sensores e a consulta remota de eventos. A Raspberry Pi 4B é responsável pelo processamento de imagens e comunicação com servidor e ESP32. A câmera OV5647 fornece imagens pela interface CSI, o ESP32 envia dados do veículo e do acelerômetro por uma conexão serial via USB, e um leitor dedicado na Raspberry Pi recebe a posição e a velocidade do receptor do sistema global de navegação por satélite (GNSS). A Figura~\ref{fig:blocos} mostra o diagrama de blocos do V-GUARD, com os módulos de cada caixa, e a Figura~\ref{fig:arquitetura-vguard} mostra o seu comportamento geral.
+O V-GUARD integra a aquisição de imagens da cabine, a leitura de sensores e a consulta remota de eventos. A Raspberry Pi 4 processa as imagens e se comunica com o servidor e com o ESP32. O projeto previa a câmera OV5647, com iluminação infravermelha, ligada pela interface serial de câmera (\textit{Camera Serial Interface}, CSI); na montagem final, foi usada uma \textit{webcam} USB, pelo motivo discutido na Conclusão. O ESP32 envia os dados do veículo e do acelerômetro por uma conexão serial pelo barramento serial universal (\textit{Universal Serial Bus}, USB), e um leitor dedicado na Raspberry Pi recebe a posição e a velocidade do receptor do sistema global de navegação por satélite (GNSS) do modem 4G. A Figura~\ref{fig:blocos} mostra o diagrama de blocos do V-GUARD, com os módulos de cada caixa, e a Figura~\ref{fig:arquitetura-vguard} mostra o seu comportamento geral.
 
 \begin{figure}[H]
     \centering
@@ -16,19 +16,19 @@ O V-GUARD integra a aquisição de imagens da cabine, a leitura de sensores e a 
 O equipamento é dividido em duas caixas, ligadas por um cabo USB que transporta os dados do ESP32 e a sua alimentação de 5~V. Os módulos utilizados são:
 
 \begin{itemize}
-    \item \textbf{Caixa "roxa"}, aquisição de dados do veículo:
+    \item \textbf{Caixa roxa}, aquisição de dados do veículo:
     \begin{itemize}
         \item \textbf{ESP32:} microcontrolador que coordena a leitura dos sensores e envia os dados à Raspberry Pi pelo USB;
-        \item \textbf{MCP2515:} controlador CAN, que se comunica com o ESP32 por SPI;
-        \item \textbf{TJA1050:} transceptor que liga o controlador ao barramento CAN do veículo, na tomada OBD-II;
+        \item \textbf{MCP2515:} controlador da rede CAN (\textit{Controller Area Network}), que se comunica com o ESP32 pela interface SPI (\textit{Serial Peripheral Interface});
+        \item \textbf{TJA1050:} transceptor que liga o controlador ao barramento CAN do veículo, na tomada de diagnóstico de bordo (\textit{on-board diagnostics}, OBD-II);
         \item \textbf{Conversor de nível:} adapta os sinais entre os 3,3~V do ESP32 e os 5~V do módulo CAN;
-        \item \textbf{ADXL345:} acelerômetro de três eixos, ligado por I\textsuperscript{2}C, que mede a dinâmica do veículo;
+        \item \textbf{ADXL345:} acelerômetro de três eixos, ligado pelo barramento I\textsuperscript{2}C (\textit{Inter-Integrated Circuit}), que mede a dinâmica do veículo;
         \item \textbf{microSD:} grava localmente os dados lidos pelo ESP32.
     \end{itemize}
-    \item \textbf{Caixa "laranja"}, processamento e comunicação:
+    \item \textbf{Caixa laranja}, processamento e comunicação:
     \begin{itemize}
         \item \textbf{Raspberry Pi 4:} processa as imagens da câmera, gerencia os eventos e envia os registros ao servidor;
-        \item \textbf{A7670SA:} modem 4G com GPS integrado, que fornece a conexão celular e a posição do veículo;
+        \item \textbf{A7670SA:} modem 4G com receptor GNSS integrado, que fornece a conexão celular e a posição do veículo;
         \item \textbf{Carregador USB e LM2596:} convertem os 12~V do veículo para os 5~V da Raspberry Pi e do modem.
     \end{itemize}
     \item \textbf{Fora das caixas:} a câmera, voltada ao motorista e ligada à Raspberry Pi.
@@ -41,18 +41,22 @@ A posição de cada caixa no veículo é mostrada na Figura~\ref{fig:posicao-cai
     \caption{Visão Geral do V-GUARD, em \textit{statecharts}.}
     \label{fig:arquitetura-vguard}
     \includegraphics[width=.93\linewidth,height=.5\textheight,keepaspectratio]{figuras/diagramas/01_sistema.png}
-    \fonte{Elaboração própria.}
+    \fonte{Autoria própria.}
 \end{figure}
 
 As quatro regiões do estado ``Funcionando'' operam em paralelo, de modo que uma falha da câmera ou da detecção não interrompe a leitura dos dados do veículo. A telemetria e o estado do dispositivo são enviados apenas uma vez, enquanto cada evento é reenviado até que o servidor confirme a fotografia. Os registros já gravados no cartão são preservados em caso de falta de energia.
+
+Os registros são enviados a um servidor remoto e consultados em um painel \textit{web}, descritos na Seção~\ref{sec:painel-web}.
+
+\subsection{\textit{Software} da Raspberry Pi}
+\label{sec:software-pi}
 
 Na Raspberry Pi, o \textit{software} do repositório \texttt{integracao} separa a visão computacional do processo principal. O módulo \texttt{vision/} executa o processamento de imagens em um ambiente Python~3.11 compatível com o MediaPipe utilizado na placa. O programa principal (\texttt{vguard.py}) coordena os leitores de sensores, o gerenciador de eventos e a comunicação com o servidor. O processo de visão envia o tipo, o instante, a pontuação e o quadro em JPEG por um canal local entre processos. Essa separação permite reiniciar o processo de visão após uma falha sem interromper a aquisição de telemetria.
 
 O gerenciador consolida a telemetria em registros de um segundo no banco SQLite do cartão microSD da Raspberry Pi. Ao registrar um evento, associa a leitura mais recente de cada fonte com até três segundos de idade e grava o JPEG em um arquivo no mesmo cartão. O contexto do evento inclui também uma janela de telemetria de dez segundos antes a dez segundos depois da ocorrência, recuperada do banco após o encerramento desse intervalo. Assim, o painel pode apresentar tanto as condições no instante do evento quanto a evolução das leituras ao seu redor.
 
-A versão de referência da Raspberry Pi publica por MQTT a telemetria a cada segundo e o estado operacional do dispositivo a cada minuto, com qualidade de serviço (QoS) 0. Os metadados dos eventos, incluindo a janela de telemetria, são publicados com QoS 1. Após a confirmação da publicação pelo intermediário de mensagens (\textit{broker}), o JPEG é enviado por uma requisição HTTPS \texttt{PUT}. A resposta HTTP~200 ao envio da foto confirma que o servidor recebeu o conjunto, pois a rota de fotos exige que o evento já esteja registrado. Para o envio de eventos, o \textit{software} prevê conexão por uma rede Wi-Fi autorizada ou pelo modem 4G. Em caso de perda de enlace, os eventos e suas fotos aguardam uma nova tentativa no cartão. A telemetria continua sendo gravada localmente, mas as publicações periódicas perdidas durante a desconexão não são reenviadas devido ao QoS 0.
+A Raspberry Pi publica pelo protocolo MQTT (\textit{Message Queuing Telemetry Transport}) a telemetria a cada segundo e o estado operacional do dispositivo a cada minuto, com qualidade de serviço (QoS) 0. Os metadados dos eventos, incluindo a janela de telemetria, são publicados com QoS 1. Após a confirmação da publicação pelo intermediário de mensagens (\textit{broker}), o JPEG é enviado por uma requisição \texttt{PUT} do protocolo seguro de transferência de hipertexto (HTTPS). A resposta HTTP~200 ao envio da foto confirma que o servidor recebeu o conjunto, pois a rota de fotos exige que o evento já esteja registrado. Para o envio de eventos, o \textit{software} prevê conexão por uma rede Wi-Fi autorizada ou pelo modem 4G. Em caso de perda de enlace, os eventos e suas fotos aguardam uma nova tentativa no cartão. A telemetria continua sendo gravada localmente, mas as publicações periódicas perdidas durante a desconexão não são reenviadas devido ao QoS 0.
 
-No lado remoto, uma mesma máquina virtual Ubuntu na Oracle Cloud hospeda a API FastAPI, o banco PostgreSQL, o intermediário de mensagens MQTT e um consumidor. A API recebe dados apenas por HTTP, e o fluxo por MQTT é tratado pelo consumidor, executado separadamente do código da API, que recebe as mensagens publicadas pela Raspberry Pi no intermediário e as encaminha à persistência. O navegador consulta a API por HTTPS para exibir telemetria, estado do dispositivo, eventos e fotos, como detalhado na Seção~\ref{sec:painel-web}. O ensaio dessa implantação usou envio HTTP para os dados de saúde da Raspberry Pi.
 
 \input{secoes/visao-computacional}
 \input{secoes/compartimentos}

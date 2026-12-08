@@ -1,11 +1,11 @@
 \subsection{Visão computacional}
 \label{sec:visao-computacional}
 
-Uma câmera voltada para o condutor fornece imagens à Raspberry Pi 4B. A placa processa os quadros localmente para identificar os sinais visuais principais: bocejo sustentado, fechamentos oculares e desvios prolongados da cabeça. O processamento das imagens e a geração do evento é elucidado na Figura~\ref{fig:fluxo-visao}.
+Uma câmera voltada para o condutor fornece imagens à Raspberry Pi 4. A placa processa os quadros localmente para identificar três sinais: bocejo sustentado, desvio prolongado da cabeça e ausência do rosto na imagem. O fechamento dos olhos não gera evento por si só, mas reforça a pontuação de uma distração. O processamento das imagens e a geração do evento são descritos na Figura~\ref{fig:fluxo-visao}.
 
 \begin{figure}[H]
     \centering
-    \caption{Fluxo de processamento da visão computacional}
+    \caption{Fluxo de processamento da visão computacional.}
     \label{fig:fluxo-visao}
     {\setlength{\fboxsep}{2pt}
     \fbox{\parbox[c][12mm][c]{.155\linewidth}{\centering\footnotesize Câmera\\Quadros}}
@@ -28,7 +28,7 @@ A razão de aspecto ocular (\textit{eye aspect ratio}, EAR) é calculada para ca
 
 \begin{figure}[H]
     \centering
-    \caption{Pontos de referência para medir a abertura do olho e da boca}
+    \caption{Pontos de referência para medir a abertura do olho e da boca.}
     \label{fig:pontos-ear-mar}
     \begin{minipage}[c]{.54\linewidth}
         \centering

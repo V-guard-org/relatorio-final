@@ -1,9 +1,9 @@
 \subsection{Painel \textit{web} e servidor}
 \label{sec:painel-web}
 
-Para que os registros cheguem a quem pode agir sobre eles, o V-GUARD conta com um servidor remoto e um painel \textit{web}. O servidor é uma máquina virtual Ubuntu na Oracle Cloud, que executa a API, desenvolvida com o FastAPI, e o banco PostgreSQL, acessíveis pelo endereço \url{https://vguard-projeto.mytunnel.org/} por meio de um túnel com HTTPS.
+Para que os registros cheguem a quem pode agir sobre eles, o V-GUARD conta com um servidor remoto e um painel \textit{web}. O servidor é uma máquina virtual Ubuntu na Oracle Cloud, que hospeda a interface de programação de aplicações (\textit{Application Programming Interface}, API), desenvolvida com o FastAPI, o banco PostgreSQL, o intermediário de mensagens MQTT e um consumidor. A API e o painel são acessíveis pelo endereço \url{https://vguard-projeto.mytunnel.org/} por meio de um túnel com HTTPS.
 
-A Raspberry Pi envia à API a saúde do equipamento, a telemetria, os eventos e as fotografias. O servidor guarda apenas o resumo criptográfico (\textit{hash}) do código de cada dispositivo e descarta reenvios já registrados, o que é necessário diante da conexão intermitente.
+A Raspberry Pi publica a saúde do equipamento, a telemetria e os eventos no intermediário MQTT, e o consumidor, executado separadamente da API, encaminha essas mensagens ao banco. A API recebe dados apenas por HTTP: dela chegam só as fotografias dos eventos, e por ela o navegador consulta os registros. O servidor guarda apenas o resumo criptográfico (\textit{hash}) do código de cada dispositivo e descarta reenvios já registrados, o que é necessário diante da conexão intermitente.
 
 O painel, protegido por usuário e senha por exibir o rosto dos motoristas, apresenta a situação da frota e a última posição de cada veículo, como mostra a Figura~\ref{fig:painel-frota}. Além do Voyage, que forneceu dados reais, a frota inclui veículos simulados, usados para demonstrar o painel; as Figuras~\ref{fig:painel-carro} a~\ref{fig:painel-trajeto} exibem um desses veículos.
 
