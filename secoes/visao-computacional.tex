@@ -7,16 +7,18 @@ Uma câmera voltada para o condutor fornece imagens à Raspberry Pi 4. A placa p
     \centering
     \caption{Fluxo de processamento da visão computacional.}
     \label{fig:fluxo-visao}
-    {\setlength{\fboxsep}{2pt}
-    \fbox{\parbox[c][12mm][c]{.155\linewidth}{\centering\footnotesize Câmera\\Quadros}}
+    {\setlength{\fboxsep}{2pt}%
+    % Caixa do fluxo: espaçamento simples dentro dela, para o texto caber na altura.
+    \newcommand{\etapa}[1]{\fbox{\parbox[c][15mm][c]{.155\linewidth}{\centering\footnotesize\linespread{1}\selectfont #1}}}%
+    \etapa{Câmera\\Quadros}
     \(\rightarrow\)
-    \fbox{\parbox[c][12mm][c]{.155\linewidth}{\centering\footnotesize MediaPipe\\Pontos faciais}}
+    \etapa{MediaPipe\\Pontos faciais}
     \(\rightarrow\)
-    \fbox{\parbox[c][12mm][c]{.155\linewidth}{\centering\footnotesize Geometria\\Olhos, boca e cabeça}}
+    \etapa{Geometria\\Olhos, boca e cabeça}
     \(\rightarrow\)
-    \fbox{\parbox[c][12mm][c]{.155\linewidth}{\centering\footnotesize Detector\\Limiares e tempo}}
+    \etapa{Detector\\Limiares e tempo}
     \(\rightarrow\)
-    \fbox{\parbox[c][12mm][c]{.155\linewidth}{\centering\footnotesize Gerenciador\\Evento e foto}}\par}
+    \etapa{Gerenciador\\Evento e foto}\par}
     \fonte{Autoria própria.}
 \end{figure}
 
