@@ -76,6 +76,9 @@
 }
 \makeatother
 
+% Declara uma sigla na lista de siglas, sem imprimir nada no texto.
+\newcommand{\defsigla}[2]{\addcontentsline{lsg}{sigla}{\numberline{#1}{#2}}}
+
 % Marcador de figura ou dado ainda pendente: trocar pelo arquivo real.
 \newcommand{\pendente}[1]{\fbox{\parbox[c][4cm][c]{.8\linewidth}{\centering\textbf{[pendente]}\\#1}}}
 
@@ -129,7 +132,24 @@ Ao Prof. César M. Vargas Benítez, pela orientação e pelo apoio ao longo de t
 \listadefiguras
 \listadetabelas
 %\listadequadros
-%\listadesiglas
+% Siglas em ordem alfabética: a classe as lista na ordem em que são declaradas.
+\defsigla{API}{\textit{Application Programming Interface}}
+\defsigla{CAN}{\textit{Controller Area Network}}
+\defsigla{CSI}{\textit{Camera Serial Interface}}
+\defsigla{EAR}{\textit{Eye Aspect Ratio}}
+\defsigla{GNSS}{Sistema Global de Navegação por Satélite}
+\defsigla{HTTP}{\textit{Hypertext Transfer Protocol}}
+\defsigla{HTTPS}{\textit{Hypertext Transfer Protocol Secure}}
+\defsigla{I\textsuperscript{2}C}{\textit{Inter-Integrated Circuit}}
+\defsigla{JPEG}{\textit{Joint Photographic Experts Group}}
+\defsigla{MAR}{\textit{Mouth Aspect Ratio}}
+\defsigla{MQTT}{\textit{Message Queuing Telemetry Transport}}
+\defsigla{OBD-II}{\textit{On-Board Diagnostics II}}
+\defsigla{QoS}{\textit{Quality of Service}}
+\defsigla{SPI}{\textit{Serial Peripheral Interface}}
+\defsigla{USB}{\textit{Universal Serial Bus}}
+\defsigla{UTFPR}{Universidade Tecnológica Federal do Paraná}
+\listadesiglas
 %\listadesimbolos
 
 \sumario

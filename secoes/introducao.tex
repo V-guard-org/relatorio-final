@@ -8,20 +8,21 @@ Para isso, o projeto reúne duas placas que trabalham em conjunto: a Raspberry P
 
 Os acidentes de trânsito estão entre os maiores problemas de saúde pública do mundo. Segundo a Organização Mundial da Saúde, cerca de 1,19 milhão de pessoas morrem todos os anos nas vias, e a meta de reduzir esse número pela metade até 2030 ainda está distante \cite{who2023}. No Brasil, a situação também preocupa: em 2019, foram registradas 44.529 mortes no trânsito e, embora a taxa de mortalidade tenha caído ao longo das últimas décadas, o país não deve alcançar a meta assumida junto à Organização das Nações Unidas \cite{malta2022}.
 
-Grande parte dessas tragédias está ligada ao comportamento de quem dirige. Uma pesquisa que acompanhou motoristas por meio de câmeras e sensores instalados nos próprios veículos mostrou que fatores humanos, como erro, cansaço e distração, estavam presentes em quase 90\% dos acidentes analisados \cite{dingus2016}. A partir dos mesmos dados, \citeonline{owens2018} verificaram que o motorista estava sonolento em cerca de um a cada dez acidentes. Para chegar a esse resultado, os pesquisadores observaram nas gravações por quanto tempo o condutor mantinha os olhos fechados, ou seja, um sinal que pode ser identificado por uma câmera, sem a necessidade de qualquer contato com a pessoa.
+Grande parte dessas tragédias está ligada ao comportamento de quem dirige. Uma pesquisa que acompanhou motoristas por meio de câmeras e sensores instalados nos próprios veículos mostrou que fatores humanos, como erro, cansaço e distração, estavam presentes em quase 90\% dos acidentes analisados \cite{dingus2016}. A partir dos mesmos dados, \citeonline{owens2018} verificaram que o motorista estava sonolento em cerca de um a cada dez acidentes. Para chegar a esse resultado, os pesquisadores observaram nas gravações por quanto tempo o condutor mantinha os olhos fechados, ou seja, um sinal que pode ser identificado por uma câmera, sem a necessidade de qualquer contato com a pessoa. A Figura~\ref{fig:desenho} ilustra o risco de dirigir com sono.
+
+\begin{figure}[H]
+    \centering
+    \caption{O perigo de dirigir com sono.}
+    \label{fig:desenho}
+    \includegraphics[width=.5\textwidth]{figuras/img1.png}
+    \fonte{Elaborada pelos autores com ilustrações de \citeonline{irasutoya}.}
+\end{figure}
 
 Diante desse cenário, a tecnologia passou a ser vista como aliada na prevenção. Na União Europeia, por exemplo, uma lei de 2019 tornou obrigatório que os carros novos tenham sistemas capazes de alertar o motorista sobre sonolência e distração, além de um equipamento que registre dados em situações de risco \cite{eu2019}. Os estudos sobre o tema mostram que esses sistemas podem se basear em diferentes fontes de informação, como o rosto do motorista, o comportamento do veículo e sinais do corpo \cite{sikander2019}, e que a combinação de mais de uma fonte tende a gerar resultados mais confiáveis, já que uma compensa as falhas da outra \cite{albadawi2022}.
 
 Construir um sistema desse tipo, no entanto, não é uma tarefa simples. O programa de computador tornou-se uma parte essencial dos veículos modernos, a ponto de o desenvolvimento de \textit{software} automotivo ser estudado como uma área própria, com exigências elevadas de qualidade e segurança \cite{haghighatkhah2017}. Quando o sistema utiliza inteligência artificial, como ocorre na análise do rosto do motorista, garantir que ele funcione de forma correta e confiável torna-se ainda mais difícil, sobretudo pela dependência de dados de boa qualidade \cite{martinez2022,lwakatare2020}. Além disso, por ser um equipamento conectado, que reúne sensores diferentes e nem sempre tem acesso à internet, o V-GUARD enfrenta os mesmos desafios dos demais dispositivos da chamada Internet das Coisas, como a comunicação entre as partes e a confiabilidade dos dados \cite{motta2019}.
 
 Nesse contexto, o V-GUARD busca atender principalmente empresas de transporte, locadoras de veículos e gestores de frotas. Atualmente, esses responsáveis costumam descobrir que um motorista dirigiu cansado ou distraído apenas quando o episódio termina em acidente. Com um histórico desses momentos de risco, torna-se possível agir antes, por meio de orientação, de mudanças na jornada de trabalho ou de outras medidas preventivas.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=.5\textwidth]{figuras/img1.png}
-    \caption{O perigo de dirigir com sono.}
-    \label{fig:desenho}
-\end{figure}
 
 
 \subsection{Objetivos}
@@ -40,11 +41,15 @@ Desenvolver um protótipo de equipamento para veículos capaz de identificar, po
     \item Enviar os registros a um servidor sempre que houver conexão disponível, pela rede Wi-Fi ou pela rede de celular.
     \item Disponibilizar um painel na internet para a consulta das ocorrências, das fotografias e do trajeto percorrido pelo veículo em um mapa.
 \end{itemize}
+
+A Figura~\ref{fig:overview} resume o funcionamento pretendido do V-GUARD: as fontes de dados do veículo e do motorista, o registro de cada evento no cartão de memória e o envio ao painel de informações.
+
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth]{figuras/overview.png}
     \caption{Visão geral do V-GUARD.}
     \label{fig:overview}
+    \includegraphics[width=\textwidth]{figuras/overview.png}
+    \fonte{Elaborada pelos autores; fotografias da análise facial de \citeonline{safarov2023}, sob licença CC BY 4.0 ({\normalfont\url{https://creativecommons.org/licenses/by/4.0/}}).}
 \end{figure}
 
 
