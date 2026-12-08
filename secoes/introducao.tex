@@ -2,7 +2,7 @@
 
 O V-GUARD é um protótipo desenvolvido na disciplina de Oficinas de Integração 2 com o objetivo de registrar momentos de risco ao volante. Trata-se de um equipamento instalado no carro que observa o motorista por meio de uma câmera e, ao mesmo tempo, coleta informações do próprio veículo, como velocidade, localização e movimentos bruscos. Quando percebe sinais de cansaço ou distração, o sistema guarda um registro do ocorrido, que pode ser consultado depois em um painel na internet.
 
-Para isso, o projeto reúne duas placas eletrônicas que trabalham em conjunto. A Raspberry Pi que analisa as imagens da câmera e organiza os registros, enquanto o ESP32 lê os sensores e a porta de diagnóstico do carro. As duas placas ficam em caixas separadas e trocam informações entre si continuamente. Os dados são salvos em um cartão de memória e, quando há conexão disponível, são enviados a um servidor, o que permite que o equipamento funcione mesmo em locais sem acesso à internet.
+Para isso, o projeto reúne dois microcontroladores que trabalham em conjunto. A Raspberry Pi que analisa as imagens da câmera e organiza os registros, enquanto o ESP32 lê os sensores e a porta de diagnóstico do carro. As duas placas ficam em caixas separadas e trocam informações entre si continuamente. Os dados são salvos em um cartão de memória e, quando há conexão disponível, são enviados a um servidor, o que permite que o equipamento funcione mesmo em locais sem acesso à internet.
 
 \subsection{Motivação}
 
@@ -39,7 +39,6 @@ Desenvolver um protótipo de equipamento para veículos capaz de identificar, po
     \item Armazenar os registros no próprio equipamento, de modo que não sejam perdidos em caso de falta de energia ou de conexão.
     \item Enviar os registros a um servidor sempre que houver conexão disponível, pela rede Wi-Fi ou pela rede de celular.
     \item Disponibilizar um painel na internet para a consulta das ocorrências, das fotografias e do trajeto percorrido pelo veículo em um mapa.
-    \item Montar as placas eletrônicas em caixas próprias e testar o equipamento em laboratório e em um veículo.
 \end{itemize}
 \begin{figure}[H]
     \centering

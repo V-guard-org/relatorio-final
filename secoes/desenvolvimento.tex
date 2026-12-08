@@ -16,7 +16,7 @@ O V-GUARD integra a aquisição de imagens da cabine, a leitura de sensores e a 
 O equipamento é dividido em duas caixas, ligadas por um cabo USB que transporta os dados do ESP32 e a sua alimentação de 5~V. Os módulos utilizados são:
 
 \begin{itemize}
-    \item \textbf{Caixa roxa}, aquisição de dados do veículo:
+    \item \textbf{Caixa "roxa"}, aquisição de dados do veículo:
     \begin{itemize}
         \item \textbf{ESP32:} microcontrolador que coordena a leitura dos sensores e envia os dados à Raspberry Pi pelo USB;
         \item \textbf{MCP2515:} controlador CAN, que se comunica com o ESP32 por SPI;
@@ -25,7 +25,7 @@ O equipamento é dividido em duas caixas, ligadas por um cabo USB que transporta
         \item \textbf{ADXL345:} acelerômetro de três eixos, ligado por I\textsuperscript{2}C, que mede a dinâmica do veículo;
         \item \textbf{microSD:} grava localmente os dados lidos pelo ESP32.
     \end{itemize}
-    \item \textbf{Caixa laranja}, processamento e comunicação:
+    \item \textbf{Caixa "laranja"}, processamento e comunicação:
     \begin{itemize}
         \item \textbf{Raspberry Pi 4:} processa as imagens da câmera, gerencia os eventos e envia os registros ao servidor;
         \item \textbf{A7670SA:} modem 4G com GPS integrado, que fornece a conexão celular e a posição do veículo;
