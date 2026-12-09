@@ -1,6 +1,4 @@
-\section{Desenvolvimento}
-
-\subsection{Arquitetura do sistema}
+\section{Visão geral do sistema}
 \label{sec:arquitetura}
 
 O V-GUARD integra a aquisição de imagens da cabine, a leitura de sensores e a consulta remota de eventos. A Raspberry Pi 4 processa as imagens e se comunica com o servidor e com o ESP32. O projeto previa a câmera OV5647, com iluminação infravermelha, ligada pela interface serial de câmera (\textit{Camera Serial Interface}, CSI); na montagem final, foi usada uma \textit{webcam} USB, pelo motivo discutido na Conclusão. O ESP32 envia os dados do veículo e do acelerômetro por uma conexão serial pelo barramento serial universal (\textit{Universal Serial Bus}, USB), e um leitor dedicado na Raspberry Pi recebe a posição e a velocidade do receptor do sistema global de navegação por satélite (GNSS) do modem 4G. A Figura~\ref{fig:blocos} mostra o diagrama de blocos do V-GUARD, com os módulos de cada caixa, e a Figura~\ref{fig:arquitetura-vguard} mostra o seu comportamento geral.

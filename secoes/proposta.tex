@@ -1,0 +1,33 @@
+\section{Proposta}
+\label{sec:proposta}
+
+O V-GUARD é um protótipo desenvolvido na disciplina de Oficinas de Integração 2 com o objetivo de registrar momentos de risco ao volante. Trata-se de um equipamento instalado no carro que observa o motorista por meio de uma câmera e, ao mesmo tempo, coleta informações do próprio veículo, como velocidade, localização e movimentos bruscos. Quando percebe sinais de cansaço ou distração, o sistema guarda um registro do ocorrido, que pode ser consultado depois em um painel na internet.
+
+Para isso, o projeto reúne duas placas que trabalham em conjunto: a Raspberry Pi, um computador de placa única, analisa as imagens da câmera e organiza os registros, enquanto o ESP32, um microcontrolador, lê os sensores e a porta de diagnóstico do carro. As duas placas ficam em caixas separadas e trocam informações entre si continuamente. Os dados são salvos em um cartão de memória e, quando há conexão disponível, são enviados a um servidor, o que permite que o equipamento funcione mesmo em locais sem acesso à internet.
+
+\subsection{Objetivos}
+
+\subsubsection{Objetivo geral}
+
+Desenvolver um protótipo de equipamento para veículos capaz de identificar, por meio de uma câmera e sem contato com o motorista, sinais de cansaço e de distração, relacionando cada ocorrência às informações do veículo naquele momento e disponibilizando esses registros para consulta à distância, mesmo quando não houver conexão permanente com a internet.
+
+\subsubsection{Objetivos específicos}
+
+\begin{itemize}
+    \item Coletar continuamente informações do veículo, como localização, velocidade, rotação do motor e movimentos bruscos, sem que a falta de algum desses dados interrompa o funcionamento do sistema.
+    \item Identificar, a partir das imagens da câmera, situações em que o motorista boceja de forma prolongada, desvia a cabeça da via por tempo prolongado ou deixa de aparecer na imagem.
+    \item Registrar cada ocorrência com data, horário, informações do veículo e uma fotografia do motorista.
+    \item Armazenar os registros no próprio equipamento, de modo que não sejam perdidos em caso de falta de energia ou de conexão.
+    \item Enviar os registros a um servidor sempre que houver conexão disponível, pela rede Wi-Fi ou pela rede de celular.
+    \item Disponibilizar um painel na internet para a consulta das ocorrências, das fotografias e do trajeto percorrido pelo veículo em um mapa.
+\end{itemize}
+
+A Figura~\ref{fig:overview} resume o funcionamento pretendido do V-GUARD: as fontes de dados do veículo e do motorista, o registro de cada evento no cartão de memória e o envio ao painel de informações.
+
+\begin{figure}[H]
+    \centering
+    \caption{Visão geral do V-GUARD.}
+    \label{fig:overview}
+    \includegraphics[width=\textwidth]{figuras/overview.png}
+    \fonte{Elaborada pelos autores; fotografias da análise facial de \citeonline{safarov2023}, sob licença CC BY 4.0 ({\normalfont\url{https://creativecommons.org/licenses/by/4.0/}}).}
+\end{figure}
