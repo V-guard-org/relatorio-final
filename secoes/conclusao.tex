@@ -21,6 +21,37 @@ Além disso, o sistema mostrou que é possível funcionar sem acesso permanente 
 
 Apesar desses resultados, os ensaios também revelaram limitações. No Voyage, um dos carros utilizados nos testes, a leitura da porta de diagnóstico ocorreu de forma intermitente, ou seja, as informações do veículo ora chegavam, ora deixavam de chegar. Como o mesmo equipamento funcionou corretamente em outros carros, o problema parece estar ligado a esse modelo específico, e não ao projeto como um todo. Outra limitação envolveu a câmera: o cabo da câmera própria da Raspberry Pi mostrou-se curto demais para a caixa planejada, o que levou a equipe a utilizar uma \textit{webcam} no vídeo final. Essa troca permitiu a demonstração, mas trouxe uma perda importante, já que a \textit{webcam} não enxerga no escuro, o que limita o uso do equipamento em viagens noturnas.
 
+Além dessas limitações, o projeto final difere do plano inicial em alguns pontos. O Quadro~\ref{qua:modificacoes} resume as modificações e a justificativa de cada uma.
+
+\begin{quadro}[H]
+\centering
+\caption{Modificações em relação ao plano de projeto.}
+\label{qua:modificacoes}
+\small
+\begin{tabular}{|L{.22\linewidth}|L{.24\linewidth}|L{.44\linewidth}|}
+\hline
+\textbf{Plano inicial} & \textbf{Versão final} & \textbf{Justificativa} \\
+\hline
+Câmera OV5647 com LEDs infravermelhos, pela interface CSI & \textit{Webcam} USB & O cabo da câmera era curto demais para a caixa planejada. A \textit{webcam} não enxerga no escuro. \\
+\hline
+Módulo 4G SIM7670G & Modem A7670SA & Versão do módulo compatível com as bandas da rede celular usadas no Brasil. \\
+\hline
+Receptor GNSS separado & GNSS integrado ao modem A7670SA & O modem escolhido já possui receptor GNSS, o que dispensou um módulo e uma ligação a mais. \\
+\hline
+IMU de seis eixos, com acelerômetro e giroscópio & Acelerômetro ADXL345, de três eixos & \textbf{[justificar]} \\
+\hline
+Controlador CAN interno do ESP32 com transceptor & Módulo MCP2515 com TJA1050, pelo SPI & A equipe comprou o módulo MCP2515 com TJA1050, e os ensaios de leitura do Voyage foram feitos com ele. \\
+\hline
+Envio de todos os dados por HTTPS & MQTT para telemetria, estado e eventos; foto por HTTPS & \textbf{[justificar]} \\
+\hline
+Fotografias enviadas somente pelo Wi-Fi & Fotografias enviadas pelo Wi-Fi ou pelo 4G & \textbf{[justificar]} \\
+\hline
+\end{tabular}\par\vspace{6pt}
+\fonte{Autoria própria.}
+\end{quadro}
+
+Algumas funções previstas não foram concluídas. Os requisitos opcionais RF33 a RF37, que tratam da comparação entre a velocidade do OBD-II e a do GNSS, da detecção de frenagens, acelerações bruscas e impactos, da classificação da gravidade dos eventos e da reprodução temporal no painel, não foram implementados: o plano de projeto condicionava essas extensões à validação completa do núcleo do sistema, que foi priorizado pela equipe. A remoção automática de eventos antigos quando o cartão passa de 80\% de ocupação está prevista no \textit{software}, mas não foi ativada \textbf{[justificar]}.
+
 Em síntese, o V-GUARD demonstrou que é possível construir, com componentes acessíveis, um equipamento capaz de registrar momentos de risco ao volante. Embora ainda seja um protótipo acadêmico, o projeto aponta um caminho viável para que empresas de transporte, locadoras e gestores de frotas tomem conhecimento desses episódios antes que eles resultem em acidentes, contribuindo para um trânsito mais seguro.
 
 \subsection{Trabalhos futuros}

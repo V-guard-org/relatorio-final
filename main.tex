@@ -12,6 +12,9 @@
 \usepackage{graphicx}
 \usepackage{times}
 \usepackage{float}
+\usepackage{array}
+% Coluna de largura fixa com texto alinhado à esquerda, para os quadros.
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \floatplacement{figure}{H} % figuras novas ficam onde estão no texto, mesmo sem [H]
 \usepackage{lastpage}
 \usepackage{tikz}
