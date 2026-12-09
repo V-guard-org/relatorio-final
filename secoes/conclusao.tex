@@ -1,5 +1,6 @@
 \newpage
-\section{Conclusão}
+\section{Conclusões}
+\label{sec:conclusoes}
 
 % Retomar o objetivo e indicar o que o protótipo demonstrou nos ensaios.
 % Descrever as limitações observadas na configuração testada.
@@ -12,12 +13,16 @@
 %testando sync com o github...
 
 
+\subsection{Considerações finais}
+
 Este trabalho teve como objetivo desenvolver um protótipo capaz de identificar, por meio de uma câmera e sem contato com o motorista, sinais de cansaço e de distração, relacionando cada ocorrência às informações do veículo naquele momento. Diante dos resultados obtidos nos ensaios, pode-se afirmar que esse objetivo foi alcançado. O V-GUARD reconheceu situações em que o motorista bocejava de forma prolongada ou desviava a cabeça da via e registrou cada uma delas com data, horário, fotografia e dados do veículo, como localização, velocidade e movimentos, mantendo tudo guardado no próprio equipamento.
 
 Além disso, o sistema mostrou que é possível funcionar sem acesso permanente à internet. Os registros armazenados no cartão de memória foram enviados ao servidor assim que uma conexão ficou disponível e, em seguida, puderam ser consultados no painel na internet, que exibe as ocorrências, as fotografias e o trajeto do veículo em um mapa. Dessa forma, o protótipo reuniu em um único equipamento a observação do motorista e o acompanhamento do veículo, de acordo com os estudos que apontam a combinação de diferentes fontes de informação como o caminho mais confiável para esse tipo de sistema \cite{albadawi2022}.
 
 Apesar desses resultados, os ensaios também revelaram limitações. No Voyage, um dos carros utilizados nos testes, a leitura da porta de diagnóstico ocorreu de forma intermitente, ou seja, as informações do veículo ora chegavam, ora deixavam de chegar. Como o mesmo equipamento funcionou corretamente em outros carros, o problema parece estar ligado a esse modelo específico, e não ao projeto como um todo. Outra limitação envolveu a câmera: o cabo da câmera própria da Raspberry Pi mostrou-se curto demais para a caixa planejada, o que levou a equipe a utilizar uma \textit{webcam} no vídeo final. Essa troca permitiu a demonstração, mas trouxe uma perda importante, já que a \textit{webcam} não enxerga no escuro, o que limita o uso do equipamento em viagens noturnas.
 
-Como trabalhos futuros, sugere-se, em primeiro lugar, adaptar a caixa ou utilizar um cabo mais longo para retomar a câmera com visão noturna, permitindo o funcionamento a qualquer hora do dia. Também é recomendável investigar a causa da falha de comunicação no Voyage, testando o sistema em um número maior de veículos. Por fim, funções previstas no planejamento, mas deixadas para uma etapa posterior, poderiam ser incorporadas, como a identificação de frenagens e acelerações bruscas, a detecção de possíveis colisões e uma classificação da gravidade de cada ocorrência que considere também a velocidade do veículo.
-
 Em síntese, o V-GUARD demonstrou que é possível construir, com componentes acessíveis, um equipamento capaz de registrar momentos de risco ao volante. Embora ainda seja um protótipo acadêmico, o projeto aponta um caminho viável para que empresas de transporte, locadoras e gestores de frotas tomem conhecimento desses episódios antes que eles resultem em acidentes, contribuindo para um trânsito mais seguro.
+
+\subsection{Trabalhos futuros}
+
+Como trabalhos futuros, sugere-se, em primeiro lugar, adaptar a caixa ou utilizar um cabo mais longo para retomar a câmera com visão noturna, permitindo o funcionamento a qualquer hora do dia. Também é recomendável investigar a causa da falha de comunicação no Voyage, testando o sistema em um número maior de veículos. Por fim, funções previstas no planejamento, mas deixadas para uma etapa posterior, poderiam ser incorporadas, como a identificação de frenagens e acelerações bruscas, a detecção de possíveis colisões e uma classificação da gravidade de cada ocorrência que considere também a velocidade do veículo.
