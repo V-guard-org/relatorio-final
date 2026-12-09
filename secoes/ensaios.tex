@@ -2,13 +2,14 @@
 
 O teste de hospedagem registrou duas requisições de saúde enviadas pela Raspberry Pi ao \textit{backend} com resposta HTTP 200. O painel também foi aberto por HTTPS.
 
-Em seguida, o servidor recebeu os dados de todos os ensaios do protótipo. Entre 10/11 e 07/12/2026, o dispositivo enviou dados em cinco sessões, resumidas na Tabela~\ref{tab:sessoes}. Nas três primeiras, o ESP32 estava ligado a um simulador de unidade de controle do motor (ECU, \textit{Engine Control Unit}), que responde às consultas OBD-II com valores fixos. Na sessão de 27/11, o protótipo estava no Voyage com a ignição ligada e o motor desligado; na de 07/12, no Voyage em movimento. Ao todo, o banco de dados registrou 108 eventos, todos com fotografia e com identificadores distintos, e 3.917 registros de telemetria de um segundo.
+Em seguida, o servidor recebeu os dados de todos os ensaios do protótipo. Entre 10/11 e 07/12/2026, o dispositivo enviou dados em cinco sessões, resumidas na Tabela~\ref{tab:sessoes}. Nas três primeiras, o ESP32 estava ligado a um simulador de unidade de controle do motor (ECU, \textit{Engine Control Unit}), que responde às consultas OBD-II com valores fixos. Nas sessões de 27/11 e 07/12, o protótipo estava em um carro emprestado à equipe, diferente do Voyage citado na Seção~\ref{sec:conclusoes}: na primeira, com a ignição ligada e o motor desligado; na segunda, em movimento. Ao todo, o banco de dados registrou 108 eventos, todos com fotografia e com identificadores distintos, e 3.917 registros de telemetria de um segundo.
 
 \begin{table}[H]
     \centering
     \caption{Sessões de ensaio registradas pelo servidor.}
     \label{tab:sessoes}
     \small
+    \setlength{\tabcolsep}{5pt}
     \begin{tabular}{lllcccc}
         \hline
         Data & Fonte do OBD-II & Período & Duração (min) & Distração & Fadiga & Telemetria (s) \\
@@ -16,8 +17,8 @@ Em seguida, o servidor recebeu os dados de todos os ensaios do protótipo. Entre
         10--11/11 & ECU simulada & Noite & 58 & 8 & 3 & 1.504 \\
         11/11 & ECU simulada & Dia & 16 & 33 & 0 & 949 \\
         11/11 & ECU simulada & Dia & 8 & 21 & 0 & 477 \\
-        27/11 & Voyage, motor desligado & Noite & 4 & 9 & 0 & 201 \\
-        07/12 & Voyage em movimento & Noite & 18 & 30 & 4 & 786 \\
+        27/11 & Carro, motor desligado & Noite & 4 & 9 & 0 & 201 \\
+        07/12 & Carro em movimento & Noite & 18 & 30 & 4 & 786 \\
         \hline
         Total & & & 104 & 101 & 7 & 3.917 \\
         \hline
@@ -71,7 +72,7 @@ Os outros sete atrasos acima de 15~s, entre 16 e 86~s, ocorreram um na primeira 
 \label{sec:ensaio-serial}
 
 % Lacunas de sequência e linhas inválidas no leitor serial; leitura CAN intermitente no Voyage e normal em outros veículos.
-Os registros de telemetria recebidos pelo servidor mostram o que a Raspberry Pi obteve do ESP32 a cada segundo. Em todas as sessões, todos os registros traziam a leitura do acelerômetro. A leitura do OBD-II também esteve presente em todos eles, exceto na sessão de 27/11, com a ignição ligada e o motor desligado, em que constou de 190 dos 201 registros (95\%). Na sessão em movimento de 07/12, a idade das leituras do OBD-II teve mediana de 250~ms e máximo de 570~ms, abaixo do limite de três segundos usado pelo gerenciador. Nas sessões de 11/11, 27/11 e 07/12, o servidor recebeu um registro para cada segundo; na de 10--11/11, houve lacunas de 8 e de 20~min, compatíveis com períodos sem conexão, cujas publicações não são reenviadas.
+Os registros de telemetria recebidos pelo servidor mostram o que a Raspberry Pi obteve do ESP32 a cada segundo. Em todas as sessões, todos os registros traziam a leitura do acelerômetro. A leitura do OBD-II também esteve presente em todos eles, exceto na sessão de 27/11, com a ignição ligada e o motor desligado, em que constou de 190 dos 201 registros (95\%). Na sessão em movimento de 07/12, a idade das leituras do OBD-II teve mediana de 250~ms e máximo de 570~ms, abaixo do limite de três segundos usado pelo gerenciador. Ao contrário do Voyage, em que a leitura foi intermitente, nesse carro ela foi contínua. Nas sessões de 11/11, 27/11 e 07/12, o servidor recebeu um registro para cada segundo; na de 10--11/11, houve lacunas de 8 e de 20~min, compatíveis com períodos sem conexão, cujas publicações não são reenviadas.
 
 A Figura~\ref{fig:ensaio-real} mostra a velocidade e a rotação na sessão de 07/12, com os eventos marcados. A rotação variou entre a marcha lenta, cerca de 980~rpm, e 3.341~rpm. Entre 8,1 e 9,6~min, a rotação ficou em zero e a tensão da bateria caiu de cerca de 13,8~V para 12,5~V, o que indica o motor desligado nesse intervalo.
 
