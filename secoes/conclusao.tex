@@ -38,13 +38,13 @@ Módulo 4G SIM7670G & Modem A7670SA & Versão do módulo compatível com as band
 \hline
 Receptor GNSS separado & GNSS integrado ao modem A7670SA & O modem escolhido já possui receptor GNSS, o que dispensou um módulo e uma ligação a mais. \\
 \hline
-IMU de seis eixos, com acelerômetro e giroscópio & Acelerômetro ADXL345, de três eixos & \textbf{[justificar]} \\
+IMU de seis eixos, com acelerômetro e giroscópio & Acelerômetro ADXL345, de três eixos & O módulo de seis eixos previsto não estava disponível no laboratório, e a equipe adotou o ADXL345. O giroscópio só seria necessário às extensões opcionais de detecção de manobras, que não foram implementadas. \\
 \hline
 Controlador CAN interno do ESP32 com transceptor & Módulo MCP2515 com TJA1050, pelo SPI & A equipe comprou o módulo MCP2515 com TJA1050, e os ensaios de leitura do Voyage foram feitos com ele. \\
 \hline
-Envio de todos os dados por HTTPS & MQTT para telemetria, estado e eventos; foto por HTTPS & \textbf{[justificar]} \\
+Envio de todos os dados por HTTPS & MQTT para telemetria, estado e eventos; foto por HTTPS & O MQTT mantém uma conexão aberta e acrescenta pouco a cada mensagem, o que convém à telemetria enviada a cada segundo pelo 4G, e permite escolher a garantia de entrega de cada tipo de dado. A foto, maior, segue por HTTPS. A arquitetura é a mesma da telemetria do Baja, projeto de extensão da UTFPR. \\
 \hline
-Fotografias enviadas somente pelo Wi-Fi & Fotografias enviadas pelo Wi-Fi ou pelo 4G & \textbf{[justificar]} \\
+Fotografias enviadas somente pelo Wi-Fi & Fotografias enviadas pelo Wi-Fi ou pelo 4G & Alteração pedida pelo professor na revisão da proposta, para que o gestor receba a foto sem esperar o veículo chegar a uma rede Wi-Fi. Cada foto, de cerca de 50~kB, consome o plano de dados. \\
 \hline
 \end{tabular}
 \fonte{Autoria própria.}
