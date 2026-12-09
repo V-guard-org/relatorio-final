@@ -71,4 +71,18 @@ Os outros sete atrasos acima de 15~s, entre 16 e 86~s, ocorreram um na primeira 
 \label{sec:ensaio-serial}
 
 % Lacunas de sequência e linhas inválidas no leitor serial; leitura CAN intermitente no Voyage e normal em outros veículos.
-[Pendente: linhas recebidas, lacunas de sequência e linhas inválidas, por veículo.]
+Os registros de telemetria recebidos pelo servidor mostram o que a Raspberry Pi obteve do ESP32 a cada segundo. Em todas as sessões, todos os registros traziam a leitura do acelerômetro. A leitura do OBD-II também esteve presente em todos eles, exceto na sessão de 27/11, com a ignição ligada e o motor desligado, em que constou de 190 dos 201 registros (95\%). Na sessão em movimento de 07/12, a idade das leituras do OBD-II teve mediana de 250~ms e máximo de 570~ms, abaixo do limite de três segundos usado pelo gerenciador. Nas sessões de 11/11, 27/11 e 07/12, o servidor recebeu um registro para cada segundo; na de 10--11/11, houve lacunas de 8 e de 20~min, compatíveis com períodos sem conexão, cujas publicações não são reenviadas.
+
+A Figura~\ref{fig:ensaio-real} mostra a velocidade e a rotação na sessão de 07/12, com os eventos marcados. A rotação variou entre a marcha lenta, cerca de 980~rpm, e 3.341~rpm. Entre 8,1 e 9,6~min, a rotação ficou em zero e a tensão da bateria caiu de cerca de 13,8~V para 12,5~V, o que indica o motor desligado nesse intervalo.
+
+\begin{figure}[H]
+    \centering
+    \caption{Velocidade e rotação na sessão em movimento de 07/12.}
+    \label{fig:ensaio-real}
+    \includegraphics[width=.9\linewidth]{figuras/ensaios/ensaio_real_0712.png}
+    \fonte{Autoria própria.}
+\end{figure}
+
+As velocidades do OBD-II e do GPS indicam os mesmos trechos de deslocamento, mas não coincidem ponto a ponto. Com o motor desligado, o GPS chegou a indicar 5,5~km/h, e há picos isolados, como o de 54~km/h, que a rotação não acompanha. Nos trechos em que as duas fontes superaram 3~km/h, o GPS ficou, em média, 6~km/h acima do OBD-II. A comparação automática entre as duas fontes, prevista no RF33, ficou para trabalhos futuros.
+
+[Pendente: linhas recebidas, lacunas de sequência e linhas inválidas do leitor serial, por veículo.]
