@@ -1,0 +1,36 @@
+\section{Projeto de \textit{software}}
+\label{sec:software}
+
+\begin{figure}[H]
+    \centering
+    \caption{Visão Geral do V-GUARD, em \textit{statecharts}.}
+    \label{fig:arquitetura-vguard}
+    \includegraphics[width=.93\linewidth,height=.5\textheight,keepaspectratio]{figuras/diagramas/01_sistema.png}
+    \fonte{Autoria própria.}
+\end{figure}
+
+As quatro regiões do estado ``Funcionando'' operam em paralelo, de modo que uma falha da câmera ou da detecção não interrompe a leitura dos dados do veículo. A telemetria e o estado do dispositivo são enviados apenas uma vez, enquanto cada evento é reenviado até que o servidor confirme a fotografia. Os registros já gravados no cartão são preservados em caso de falta de energia.
+
+\input{secoes/firmware-esp32}
+
+\subsection{\textit{Software} da Raspberry Pi}
+\label{sec:software-pi}
+
+Na Raspberry Pi, o \textit{software} do repositório \texttt{integracao} separa a visão computacional do processo principal. O módulo \texttt{vision/} executa o processamento de imagens em um ambiente Python~3.11 compatível com o MediaPipe utilizado na placa. O programa principal (\texttt{vguard.py}) coordena os leitores de sensores, o gerenciador de eventos e a comunicação com o servidor. O processo de visão envia o tipo, o instante, a pontuação e o quadro em JPEG por um canal local entre processos. Essa separação permite reiniciar o processo de visão após uma falha sem interromper a aquisição de telemetria.
+
+O gerenciador consolida a telemetria em registros de um segundo no banco SQLite do cartão microSD da Raspberry Pi. Ao registrar um evento, associa a leitura mais recente de cada fonte com até três segundos de idade e grava o JPEG em um arquivo no mesmo cartão. O contexto do evento inclui também uma janela de telemetria de dez segundos antes a dez segundos depois da ocorrência, recuperada do banco após o encerramento desse intervalo. Assim, o painel pode apresentar tanto as condições no instante do evento quanto a evolução das leituras ao seu redor.
+
+A Raspberry Pi publica pelo protocolo MQTT (\textit{Message Queuing Telemetry Transport}) a telemetria a cada segundo e o estado operacional do dispositivo a cada minuto, com qualidade de serviço (QoS) 0. Os metadados dos eventos, incluindo a janela de telemetria, são publicados com QoS 1. Após a confirmação da publicação pelo intermediário de mensagens (\textit{broker}), o JPEG é enviado por uma requisição \texttt{PUT} do protocolo seguro de transferência de hipertexto (HTTPS). A resposta HTTP~200 ao envio da foto confirma que o servidor recebeu o conjunto, pois a rota de fotos exige que o evento já esteja registrado. Para o envio de eventos, o \textit{software} prevê conexão por uma rede Wi-Fi autorizada ou pelo modem 4G. Em caso de perda de enlace, os eventos e suas fotos aguardam uma nova tentativa no cartão. A telemetria continua sendo gravada localmente, mas as publicações periódicas perdidas durante a desconexão não são reenviadas devido ao QoS 0.
+
+A Figura~\ref{fig:diag-eventos} mostra o percurso de um evento: filtragem, gravação no cartão, espera da janela de telemetria, publicação por MQTT e envio da fotografia por HTTPS. Os eventos são enviados um de cada vez, do mais antigo ao mais recente, e o identificador não muda nos reenvios, o que evita registros duplicados no servidor. A remoção de eventos antigos com o cartão acima de 80\% está prevista, mas ainda não foi ativada.
+
+\begin{figure}[H]
+    \centering
+    \caption{Registro e envio de um evento, em \textit{statecharts}.}
+    \label{fig:diag-eventos}
+    \includegraphics[width=\linewidth,height=.6\textheight,keepaspectratio]{figuras/diagramas/04_gerenciador_eventos.png}
+    \fonte{Autoria própria.}
+\end{figure}
+
+\input{secoes/visao-computacional}
+\input{secoes/painel-web}

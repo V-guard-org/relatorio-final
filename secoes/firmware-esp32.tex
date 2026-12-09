@@ -3,6 +3,16 @@
 
 O ESP32 consulta os parâmetros do veículo pelo protocolo OBD-II, lê o acelerômetro ADXL345 e encaminha os dados à Raspberry Pi e ao cartão microSD. O \textit{firmware} foi desenvolvido em C++ com o \textit{framework} Arduino. O arquivo \texttt{aquisicao.cpp} reúne as rotinas de leitura, enquanto \texttt{saida.cpp} trata da comunicação serial e da gravação local. Os pinos, os períodos e as prioridades das tarefas são definidos em \texttt{config.h}.
 
+As tarefas do \textit{firmware} são independentes (Figura~\ref{fig:diag-esp32}): uma falha do acelerômetro não interrompe a leitura do motor. O ESP32 não detecta a ausência da Raspberry Pi, cabendo a ela perceber a interrupção dos dados.
+
+\begin{figure}[H]
+    \centering
+    \caption{\textit{Firmware} do ESP32, em \textit{statecharts}.}
+    \label{fig:diag-esp32}
+    \includegraphics[width=\linewidth,height=.6\textheight,keepaspectratio]{figuras/diagramas/02_firmware_esp32.png}
+    \fonte{Autoria própria.}
+\end{figure}
+
 \subsubsection{Distribuição das tarefas entre os núcleos}
 
 O tempo necessário para escrever no cartão microSD varia ao longo da operação. Se a mesma tarefa lesse o acelerômetro e gravasse os dados, uma escrita demorada poderia atrasar a leitura seguinte. Para reduzir essa interferência, o sistema operacional de tempo real FreeRTOS distribui as cinco tarefas da aplicação entre os dois núcleos do ESP32 (Tabela~\ref{tab:fw-tarefas}).
@@ -71,6 +81,16 @@ constexpr uint32_t aquisicao_periodo_ms = 10;
 Em operação, a tarefa usa \texttt{vTaskDelayUntil} para programar o início dos ciclos a cada 10~ms. Esse intervalo corresponde à frequência nominal de amostragem de 100~Hz do acelerômetro. Após a filtragem, o programa disponibiliza as acelerações dos três eixos a 50~Hz. A atualização de cada parâmetro OBD-II depende da sequência de consultas e do tempo de resposta da unidade de controle eletrônico do motor (ECU, \textit{Electronic Control Unit}).
 
 \subsubsection{Solicitação e interpretação dos dados OBD-II}
+
+Na leitura OBD-II (Figura~\ref{fig:diag-obd}), o ESP32 apenas consulta o veículo, sem enviar comandos, e obtém oito parâmetros: rotação, velocidade, temperatura do motor, carga, pressão de admissão, temperatura do ar, posição do acelerador e tensão. Em caso de erro na rede, a consulta é suspensa e o módulo volta a apenas escutar o barramento.
+
+\begin{figure}[H]
+    \centering
+    \caption{Leitura OBD-II, em \textit{statecharts}.}
+    \label{fig:diag-obd}
+    \includegraphics[width=\linewidth,height=.6\textheight,keepaspectratio]{figuras/diagramas/02b_firmware_obd.png}
+    \fonte{Autoria própria.}
+\end{figure}
 
 O serviço 01 do protocolo OBD-II permite consultar os dados atuais do veículo \cite{sae-fw-j1979}. Cada grandeza possui um identificador de parâmetro (PID, \textit{Parameter Identifier}). A Tabela~\ref{tab:fw-pids} apresenta os parâmetros selecionados pelo projeto. Na inicialização da comunicação, o ESP32 consulta os mapas de parâmetros suportados pela ECU para determinar quais deles pode solicitar.
 

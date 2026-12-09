@@ -2,36 +2,6 @@
 
 A comunicação entre o ESP32 e a Raspberry Pi ocorre por uma conexão serial via USB, configurada a \(115\,200\) baud. O ESP32 adquire os dados OBD-II pelo barramento CAN, por meio do controlador MCP2515, e lê as acelerações nos três eixos do sensor ADXL345. O \textit{firmware} envia essas leituras e informações de estado à Raspberry Pi em linhas de texto identificadas por tipo, com número de sequência, marca temporal e soma de verificação.
 
-As tarefas do \textit{firmware} são independentes (Figura~\ref{fig:diag-esp32}): uma falha do acelerômetro não interrompe a leitura do motor. O ESP32 não detecta a ausência da Raspberry Pi, cabendo a ela perceber a interrupção dos dados.
-
-\begin{figure}[H]
-    \centering
-    \caption{\textit{Firmware} do ESP32, em \textit{statecharts}.}
-    \label{fig:diag-esp32}
-    \includegraphics[width=\linewidth,height=.6\textheight,keepaspectratio]{figuras/diagramas/02_firmware_esp32.png}
-    \fonte{Autoria própria.}
-\end{figure}
-
-Na leitura OBD-II (Figura~\ref{fig:diag-obd}), o ESP32 apenas consulta o veículo, sem enviar comandos, e obtém oito parâmetros: rotação, velocidade, temperatura do motor, carga, pressão de admissão, temperatura do ar, posição do acelerador e tensão. Em caso de erro na rede, a consulta é suspensa e o módulo volta a apenas escutar o barramento.
-
-\begin{figure}[H]
-    \centering
-    \caption{Leitura OBD-II, em \textit{statecharts}.}
-    \label{fig:diag-obd}
-    \includegraphics[width=\linewidth,height=.6\textheight,keepaspectratio]{figuras/diagramas/02b_firmware_obd.png}
-    \fonte{Autoria própria.}
-\end{figure}
-
 Na Raspberry Pi, o leitor serial verifica a integridade das linhas, contabiliza lacunas na sequência e começa a repassar as amostras ao gerenciador de eventos após dez linhas válidas consecutivas. No sentido inverso, a Raspberry Pi pode transmitir a hora de referência quando seu relógio está sincronizado e ajustar a taxa de consulta dos parâmetros OBD-II. A Seção~\ref{sec:software-pi} descreve como essas amostras são armazenadas e associadas aos eventos de visão.
-
-A Figura~\ref{fig:diag-eventos} mostra o percurso de um evento: filtragem, gravação no cartão, espera da janela de telemetria, publicação por MQTT e envio da fotografia por HTTPS. Os eventos são enviados um de cada vez, do mais antigo ao mais recente, e o identificador não muda nos reenvios, o que evita registros duplicados no servidor. A remoção de eventos antigos com o cartão acima de 80\% está prevista, mas ainda não foi ativada.
-
-\begin{figure}[H]
-    \centering
-    \caption{Registro e envio de um evento, em \textit{statecharts}.}
-    \label{fig:diag-eventos}
-    \includegraphics[width=\linewidth,height=.6\textheight,keepaspectratio]{figuras/diagramas/04_gerenciador_eventos.png}
-    \fonte{Autoria própria.}
-\end{figure}
 
 % Registrar a justificativa da escolha da interface e o resultado do ensaio na montagem final.
