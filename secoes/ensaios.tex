@@ -54,7 +54,7 @@ Os dados do servidor registram um caso de desligamento durante a operação. Na 
 \subsection{Ensaio de envio após reconexão}
 \label{sec:ensaio-reconexao}
 
-A Figura~\ref{fig:atraso-envio} mostra, para cada evento, o tempo entre a ocorrência e o recebimento pelo servidor. Em 98 dos 108 eventos, esse atraso ficou abaixo de 15~s, com mediana de 12,2~s: o gerenciador espera os dez segundos finais da janela de telemetria antes de publicar o evento (Seção~\ref{sec:software-pi}), e o envio leva cerca de dois segundos.
+A Figura~\ref{fig:atraso-envio} mostra, para cada evento, o tempo entre a ocorrência e o recebimento pelo servidor. O gráfico omite um evento de 27/11 que só chegou dez dias depois, porque o protótipo foi desligado antes de enviá-lo, como descrito adiante. Em 98 dos 108 eventos, esse atraso ficou abaixo de 15~s, com mediana de 12,2~s: o gerenciador espera os dez segundos finais da janela de telemetria antes de publicar o evento (Seção~\ref{sec:software-pi}), e o envio leva cerca de dois segundos.
 
 \begin{figure}[H]
     \centering
