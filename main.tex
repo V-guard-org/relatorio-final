@@ -89,6 +89,10 @@
 % Declara uma sigla na lista de siglas, sem imprimir nada no texto.
 \newcommand{\defsigla}[2]{\addcontentsline{lsg}{sigla}{\numberline{#1}{#2}}}
 
+% A "Fonte" da classe encostava na borda de baixo de tabelas e quadros: 6 pt de folga antes dela.
+\let\fonteclasse\fonte
+\renewcommand{\fonte}[1]{\par\vspace{6pt}\fonteclasse{#1}}
+
 % Marcador de figura ou dado ainda pendente: trocar pelo arquivo real.
 \newcommand{\pendente}[1]{\fbox{\parbox[c][4cm][c]{.8\linewidth}{\centering\textbf{[pendente]}\\#1}}}
 
