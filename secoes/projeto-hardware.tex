@@ -13,15 +13,16 @@ A Figura~\ref{fig:esquematico} apresenta o esquemático simplificado do V-GUARD,
 
 A alimentação vem da tomada de 12~V do veículo, que é desligada junto com a chave, e passa por um fusível antes de se dividir em dois ramos. No primeiro, um carregador veicular USB converte os 12~V para os 5~V da Raspberry Pi 4, que repassa 5~V ao ESP32 pelo mesmo cabo USB que transporta os dados. O segundo ramo, com o conversor LM2596, é dedicado ao modem 4G e tem um capacitor reservatório na saída, para que os picos de corrente da transmissão celular não derrubem a tensão dos demais módulos. A Raspberry Pi liga o modem pelo pino PWRKEY, acionado por um transistor.
 
-Na caixa do ESP32, o módulo CAN e o cartão microSD usam barramentos SPI separados. Como o módulo CAN opera em 5~V, um conversor de nível adapta os sinais SPI aos 3,3~V do ESP32. O acelerômetro ADXL345 usa o barramento I\textsuperscript{2}C, e o módulo CAN liga-se aos pinos 6 (CAN-H) e 14 (CAN-L) da tomada OBD-II, cuja rede opera a 500~kbit/s. A Figura~\ref{fig:diag-hw} detalha as ligações entre os módulos apresentados na Seção~\ref{sec:arquitetura}, com os pinos usados.
+Na caixa do ESP32, o módulo CAN e o cartão microSD usam barramentos SPI separados. Como o módulo CAN opera em 5~V, um conversor de nível adapta os sinais SPI aos 3,3~V do ESP32. O acelerômetro ADXL345 usa o barramento I\textsuperscript{2}C, e o módulo CAN liga-se aos pinos 6 (CAN-H) e 14 (CAN-L) da tomada OBD-II, cuja rede opera a 500~kbit/s. 
+% A Figura~\ref{fig:diag-hw} detalha as ligações entre os módulos apresentados na Seção~\ref{sec:arquitetura}, com os pinos usados.
 
-\begin{figure}[H]
-    \centering
-    \caption{Diagrama de ligações do \textit{hardware}.}
-    \label{fig:diag-hw}
-    \includegraphics[width=\linewidth,height=.6\textheight,keepaspectratio]{figuras/diagramas/05_hw_geral.png}
-    \fonte{Autoria própria.}
-\end{figure}
+% \begin{figure}[H]
+%     \centering
+%     \caption{Diagrama de ligações do \textit{hardware}.}
+%     \label{fig:diag-hw}
+%     \includegraphics[width=\linewidth,height=.6\textheight,keepaspectratio]{figuras/diagramas/05_hw_geral.png}
+%     \fonte{Autoria própria.}
+% \end{figure}
 
 Os componentes do ESP32 foram soldados em uma placa universal, mostrada na Figura~\ref{fig:placa-universal}.
 
