@@ -1,15 +1,5 @@
 \subsection{Integração entre o ESP32 e a Raspberry Pi}
 
-A Figura~\ref{fig:diag-hw} detalha as ligações entre os módulos apresentados na Seção~\ref{sec:arquitetura}, com os pinos usados. Além delas, a Raspberry Pi liga o modem 4G por um transistor no pino PWRKEY.
-
-\begin{figure}[H]
-    \centering
-    \caption{Diagrama de ligações do \textit{hardware}.}
-    \label{fig:diag-hw}
-    \includegraphics[width=\linewidth,height=.6\textheight,keepaspectratio]{figuras/diagramas/05_hw_geral.png}
-    \fonte{Autoria própria.}
-\end{figure}
-
 A comunicação entre o ESP32 e a Raspberry Pi ocorre por uma conexão serial via USB, configurada a \(115\,200\) baud. O ESP32 adquire os dados OBD-II pelo barramento CAN, por meio do controlador MCP2515, e lê as acelerações nos três eixos do sensor ADXL345. O \textit{firmware} envia essas leituras e informações de estado à Raspberry Pi em linhas de texto identificadas por tipo, com número de sequência, marca temporal e soma de verificação.
 
 As tarefas do \textit{firmware} são independentes (Figura~\ref{fig:diag-esp32}): uma falha do acelerômetro não interrompe a leitura do motor. O ESP32 não detecta a ausência da Raspberry Pi, cabendo a ela perceber a interrupção dos dados.
