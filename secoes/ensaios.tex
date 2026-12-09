@@ -34,6 +34,8 @@ Para verificar o objetivo de não perder registros, a alimentação foi interrom
 
 % Descrever o procedimento: em que momento a energia foi cortada e como os registros foram conferidos.
 
+Os dados do servidor registram um caso de desligamento durante a operação. Na sessão de 27/11, a última telemetria é das 21:17:22, cinco segundos depois de um evento de distração, ou seja, o protótipo foi desligado antes do fim da janela de dez segundos posterior ao evento. O evento permaneceu no cartão e chegou ao servidor, com a fotografia, quando o protótipo foi religado em 07/12 (Seção~\ref{sec:ensaio-reconexao}). [Confirmar se o desligamento de 27/11 foi um corte de energia.] O ensaio planejado, com cortes repetidos, segue pendente.
+
 \begin{table}[H]
     \centering
     \caption{Resultados do corte repentino de energia.}
@@ -51,8 +53,19 @@ Para verificar o objetivo de não perder registros, a alimentação foi interrom
 \subsection{Ensaio de envio após reconexão}
 \label{sec:ensaio-reconexao}
 
-% Desligar a rede, provocar eventos, religar e conferir no painel se todos chegaram, sem duplicatas.
-[Pendente: eventos gerados sem conexão, eventos recebidos após a reconexão e duplicatas.]
+A Figura~\ref{fig:atraso-envio} mostra, para cada evento, o tempo entre a ocorrência e o recebimento pelo servidor. Em 98 dos 108 eventos, esse atraso ficou abaixo de 15~s, com mediana de 12,2~s: o gerenciador espera os dez segundos finais da janela de telemetria antes de publicar o evento (Seção~\ref{sec:software-pi}), e o envio leva cerca de dois segundos.
+
+\begin{figure}[H]
+    \centering
+    \caption{Atraso entre a ocorrência de cada evento e o seu recebimento pelo servidor.}
+    \label{fig:atraso-envio}
+    \includegraphics[width=.9\linewidth]{figuras/ensaios/atraso_envio.png}
+    \fonte{Autoria própria.}
+\end{figure}
+
+Os maiores atrasos ocorreram quando o protótipo começou a operar sem conexão. Em 27/11, um evento das 21:12:57 só foi recebido às 21:14:03, um segundo depois da primeira telemetria da sessão. Em 07/12, a Raspberry Pi registrou um evento às 22:00:22, antes de obter conexão, e a primeira telemetria chegou às 22:04:50. Na reconexão, o servidor recebeu às 22:04:48 o evento de 27/11 que havia ficado no cartão por dez dias, e às 22:04:51 o evento das 22:00:22, na ordem em que ocorreram. Os dois chegaram com fotografia, e nenhum evento foi duplicado: os 108 identificadores recebidos são distintos. A telemetria do intervalo sem conexão não foi reenviada, como previsto pelo QoS 0.
+
+Os outros sete atrasos acima de 15~s, entre 16 e 86~s, ocorreram um na primeira sessão de 11/11 e seis na sessão em movimento de 07/12.
 
 \subsection{Ensaio da comunicação entre o ESP32 e a Raspberry Pi}
 \label{sec:ensaio-serial}
