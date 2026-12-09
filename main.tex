@@ -60,7 +60,11 @@
 \g@addto@macro\@openbib@code{\label{bibstart}}
 
 % Quadros: float e lista, no mesmo padrão da lista de tabelas da classe.
+% Legenda acima, no mesmo formato das figuras e tabelas (\@makecaption da classe).
+\newcommand\fs@quadro{\fs@plaintop\def\@fs@capt##1##2{\@makecaption{##1}{##2}}}
+\floatstyle{quadro}
 \newfloat{quadro}{htbp}{loq}
+\floatstyle{plain}
 \floatname{quadro}{Quadro}
 \newcommand{\listadequadros}{%
 	\pretextualchapter{LISTA DE QUADROS}
@@ -134,7 +138,7 @@ Ao Prof. César M. Vargas Benítez, pela orientação e pelo apoio ao longo de t
 % Listas: pela NBR 14724 vêm depois do resumo/abstract e antes do sumário
 \listadefiguras
 \listadetabelas
-%\listadequadros
+\listadequadros
 % Siglas em ordem alfabética: a classe as lista na ordem em que são declaradas.
 \defsigla{API}{\textit{Application Programming Interface}}
 \defsigla{CAN}{\textit{Controller Area Network}}
@@ -144,11 +148,14 @@ Ao Prof. César M. Vargas Benítez, pela orientação e pelo apoio ao longo de t
 \defsigla{HTTP}{\textit{Hypertext Transfer Protocol}}
 \defsigla{HTTPS}{\textit{Hypertext Transfer Protocol Secure}}
 \defsigla{I\textsuperscript{2}C}{\textit{Inter-Integrated Circuit}}
+\defsigla{IMU}{\textit{Inertial Measurement Unit}}
 \defsigla{JPEG}{\textit{Joint Photographic Experts Group}}
 \defsigla{MAR}{\textit{Mouth Aspect Ratio}}
 \defsigla{MQTT}{\textit{Message Queuing Telemetry Transport}}
 \defsigla{OBD-II}{\textit{On-Board Diagnostics II}}
 \defsigla{QoS}{\textit{Quality of Service}}
+\defsigla{RF}{Requisito Funcional}
+\defsigla{RNF}{Requisito Não Funcional}
 \defsigla{SPI}{\textit{Serial Peripheral Interface}}
 \defsigla{USB}{\textit{Universal Serial Bus}}
 \defsigla{UTFPR}{Universidade Tecnológica Federal do Paraná}
