@@ -199,7 +199,7 @@ for (;;) {
 \fonte{Autoria própria.}
 \end{codigo}
 
-Quando o \textit{buffer} está vazio, a tarefa permanece bloqueada em \texttt{xStreamBufferReceive} e o núcleo pode executar outras tarefas. Assim que há dados disponíveis, a função retorna a quantidade de \textit{bytes} copiados para \texttt{bloco}. A chamada a \texttt{Serial.write} transmite essa quantidade. A seção de integração detalha como a Raspberry Pi verifica a sequência e a integridade das mensagens e ajusta a taxa de consulta OBD-II.
+Quando o \textit{buffer} está vazio, a tarefa permanece bloqueada em \texttt{xStreamBufferReceive} e o núcleo pode executar outras tarefas. Assim que há dados disponíveis, a função retorna a quantidade de \textit{bytes} copiados para \texttt{bloco}. A chamada a \texttt{Serial.write} transmite essa quantidade. A Seção~\ref{sec:integracao} detalha como a Raspberry Pi verifica a sequência e a integridade das mensagens e ajusta a taxa de consulta OBD-II.
 
 \subsubsection{Armazenamento local e operação autônoma}
 
