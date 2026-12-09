@@ -2,6 +2,29 @@
 
 O teste de hospedagem registrou duas requisições de saúde enviadas pela Raspberry Pi ao \textit{backend} com resposta HTTP 200. O painel também foi aberto por HTTPS.
 
+Em seguida, o servidor recebeu os dados de todos os ensaios do protótipo. Entre 10/11 e 07/12/2026, o dispositivo enviou dados em cinco sessões, resumidas na Tabela~\ref{tab:sessoes}. Nas três primeiras, o ESP32 estava ligado a um simulador de unidade de controle do motor (ECU, \textit{Engine Control Unit}), que responde às consultas OBD-II com valores fixos. Na sessão de 27/11, o protótipo estava no Voyage com a ignição ligada e o motor desligado; na de 07/12, no Voyage em movimento. Ao todo, o banco de dados registrou 108 eventos, todos com fotografia e com identificadores distintos, e 3.917 registros de telemetria de um segundo.
+
+\begin{table}[H]
+    \centering
+    \caption{Sessões de ensaio registradas pelo servidor.}
+    \label{tab:sessoes}
+    \small
+    \begin{tabular}{lllcccc}
+        \hline
+        Data & Fonte do OBD-II & Período & Duração (min) & Distração & Fadiga & Telemetria (s) \\
+        \hline
+        10--11/11 & ECU simulada & Noite & 58 & 8 & 3 & 1.504 \\
+        11/11 & ECU simulada & Dia & 16 & 33 & 0 & 949 \\
+        11/11 & ECU simulada & Dia & 8 & 21 & 0 & 477 \\
+        27/11 & Voyage, motor desligado & Noite & 4 & 9 & 0 & 201 \\
+        07/12 & Voyage em movimento & Noite & 18 & 30 & 4 & 786 \\
+        \hline
+        Total & & & 104 & 101 & 7 & 3.917 \\
+        \hline
+    \end{tabular}
+    \fonte{Autoria própria.}
+\end{table}
+
 \input{secoes/validacao-visao}
 
 \subsection{Ensaio de corte de energia}
