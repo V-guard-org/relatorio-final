@@ -5,7 +5,17 @@
 
 % Descrever o procedimento: quem, onde, quantas repetições de cada roteiro.
 
-A Tabela~\ref{tab:deteccao-camera} compara a detecção facial com cada câmera, e a Tabela~\ref{tab:dia-noite} compara as condições de dia e de noite.
+A Figura~\ref{fig:eventos-sessao} mostra os eventos que a visão computacional gerou em cada sessão da Tabela~\ref{tab:sessoes}. As duas sessões diurnas produziram 54 eventos, todos de distração. As três noturnas também somaram 54: 47 de distração e os 7 de fadiga. Na sessão em movimento de 07/12, foram 30 eventos de distração e 4 de fadiga em 18 minutos.
+
+\begin{figure}[H]
+    \centering
+    \caption{Eventos recebidos pelo servidor em cada sessão.}
+    \label{fig:eventos-sessao}
+    \includegraphics[width=.85\linewidth]{figuras/ensaios/eventos_sessao.png}
+    \fonte{Autoria própria.}
+\end{figure}
+
+O servidor guarda apenas os eventos detectados. Para calcular a taxa de acerto, é preciso também o roteiro de cada ensaio: quantas vezes cada situação foi encenada, com qual câmera e em qual condição de luz. A Tabela~\ref{tab:deteccao-camera} compara a detecção facial com cada câmera, e a Tabela~\ref{tab:dia-noite} compara as condições de dia e de noite. [Pendente: tentativas por roteiro.]
 
 \begin{table}[H]
     \centering
