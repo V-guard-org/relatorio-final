@@ -1,0 +1,39 @@
+\begin{figure}[H]
+\centering
+\caption{Distribuição das tarefas do ESP32 e fluxo dos dados entre os núcleos.}
+\label{fig:fw-nucleos}
+\resizebox{0.98\linewidth}{!}{%
+\begin{tikzpicture}[font=\sffamily\small,
+ caixa/.style={draw=black!70,rounded corners=2pt,fill=white,align=center,
+ minimum width=3.25cm,minimum height=0.95cm},
+ fluxo/.style={->,>=stealth,thick}]
+\filldraw[fill=blue!5,draw=blue!45!black,rounded corners] (-1.9,0.85) rectangle (5.9,-1.15);
+\node[font=\sffamily\bfseries] at (0,-0.15) {Núcleo 1};
+\node[caixa] (aq) at (4,-0.15) {Aquisição\\10 ms};
+\node[caixa] (can) at (2,2) {MCP2515 (CAN)};
+\node[caixa] (imu) at (6,2) {ADXL345};
+\draw[fluxo,<->] (can.south) -- (aq.north west);
+\draw[fluxo] (imu.south) -- (aq.north east);
+\filldraw[fill=black!5,draw=black!45,rounded corners] (-1.9,-3.6) rectangle (13.9,-5.9);
+\node[font=\sffamily\bfseries] at (6,-3.98) {Núcleo 0};
+\node[caixa] (rx) at (0,-5) {Recepção serial\\10 ms};
+\node[caixa] (tx) at (4,-5) {Transmissão serial\\sob demanda};
+\node[caixa] (sd) at (8,-5) {Gravação no cartão\\1 s};
+\node[caixa] (st) at (12,-5) {Estado\\1 s};
+\node[caixa] (buf) at (4,-2.35) {\textit{Buffer} serial};
+\node[caixa] (fila) at (8,-2.35) {\textit{Buffer} do cartão};
+\node[caixa] (pi) at (2,-7.35) {Raspberry Pi 4};
+\node[caixa] (cartao) at (8,-7.35) {microSD};
+\draw[fluxo] (aq) -- (buf);
+\draw[fluxo] (aq) -| (fila);
+\draw[fluxo] (buf) -- (tx);
+\draw[fluxo] (fila) -- (sd);
+\draw[fluxo] (tx.south) |- (pi.east);
+\draw[fluxo] (pi.west) -| (rx.south);
+\draw[fluxo] (rx.north) -- node[right,font=\sffamily\footnotesize,align=left]{Hora e taxa\\de consulta} (0,-1.15);
+\draw[fluxo] (sd) -- (cartao);
+\draw[fluxo] (st.north) -- (12,-3.18) -| (5.25,-2.825);
+\end{tikzpicture}%
+}
+\fonte{Autoria própria.}
+\end{figure}
