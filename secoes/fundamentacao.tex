@@ -1,0 +1,35 @@
+\section{Fundamentação teórica}
+\label{sec:fundamentacao}
+
+Esta seção apresenta, de forma resumida, os dois protocolos de comunicação em que o V-GUARD se apoia: o barramento CAN, pelo qual são lidos os dados do veículo por meio do diagnóstico OBD-II, e o MQTT, pelo qual os dados chegam ao servidor. Em seguida, o projeto é comparado a trabalhos acadêmicos e a produtos com propósito semelhante.
+
+\subsection{Rede CAN e diagnóstico OBD-II}
+\label{sec:fund-can}
+
+A rede CAN (\textit{Controller Area Network}) é o barramento mais usado na comunicação entre as unidades eletrônicas de um veículo. Qualquer unidade pode iniciar uma transmissão, e todas compartilham o mesmo barramento: cada mensagem é difundida a todos os nós, que decidem se ela lhes interessa \cite{young2019}. O identificador da mensagem também define sua prioridade. Quando dois nós começam a transmitir ao mesmo tempo, vence a arbitragem a mensagem de identificador numericamente menor, sem ser corrompida, e o outro nó tenta de novo em seguida. No formato padrão, o identificador tem 11 bits e o quadro carrega até 8 \textit{bytes} de dados \cite{iso11898-2024}. O protocolo não autentica as mensagens, de modo que um equipamento ligado ao barramento pode enviar mensagens falsas a qualquer unidade \cite{young2019}. Por isso, o V-GUARD se limita às consultas de diagnóstico (RNF10, Quadro~\ref{qua:requisitos}).
+
+O OBD-II (\textit{On-Board Diagnostics}) padroniza o acesso a esses dados por uma tomada de diagnóstico. A norma ISO 15765-4 define como o diagnóstico ligado a emissões é transportado pelo CAN: o equipamento externo envia a requisição ao identificador funcional \texttt{0x7DF}, recebido por todas as centrais, e cada central responde com um identificador próprio, de \texttt{0x7E8} a \texttt{0x7EF} \cite{iso15765-2021}. Os serviços de diagnóstico são definidos pela SAE J1979. O serviço 01 retorna os dados atuais do veículo, e cada grandeza, como a velocidade ou a rotação do motor, tem um identificador de parâmetro (PID) e uma fórmula de conversão própria \cite{sae-fw-j1979}. Como cada fabricante decide quais PIDs seus veículos suportam, o PID 00 informa quais parâmetros estão disponíveis. Os parâmetros consultados pelo V-GUARD e o formato das mensagens estão na Seção~\ref{sec:firmware-esp32}.
+
+\subsection{MQTT e níveis de qualidade de serviço}
+\label{sec:fund-mqtt}
+
+O MQTT (\textit{Message Queuing Telemetry Transport}) é um protocolo de mensagens do tipo publicação e assinatura, projetado para equipamentos com pouca capacidade de processamento e redes de banda limitada \cite{iso20922-2016}. É hoje o protocolo mais difundido na comunicação entre máquinas e na Internet das Coisas \cite{mishra2020}. Os dispositivos não se comunicam diretamente: cada cliente mantém uma conexão TCP com um intermediário (\textit{broker}), publica mensagens em tópicos, como o tópico de eventos de cada dispositivo, e recebe as mensagens dos tópicos que assinou. O cabeçalho fixo das mensagens ocupa apenas dois \textit{bytes} \cite{iso20922-2016}.
+
+O protocolo oferece três níveis de qualidade de serviço (QoS), escolhidos a cada publicação \cite{iso20922-2016}:
+
+\begin{itemize}
+    \item \textbf{QoS 0, no máximo uma vez:} a mensagem é enviada uma única vez, sem confirmação. Se a conexão cair, ela se perde.
+    \item \textbf{QoS 1, pelo menos uma vez:} o remetente guarda a mensagem até receber a confirmação (PUBACK) e a reenvia se ela não chegar. A entrega é garantida, mas o destinatário pode receber cópias repetidas.
+    \item \textbf{QoS 2, exatamente uma vez:} uma troca de quatro mensagens garante uma única entrega, ao custo de mais tráfego e mais espera.
+\end{itemize}
+
+O V-GUARD usa a versão 3.1.1 do protocolo. A telemetria de cada segundo e o estado do dispositivo são publicados com QoS 0, pois uma amostra perdida logo é substituída pela seguinte e continua gravada no cartão. Os eventos usam QoS 1: a entrega precisa ser garantida, e as cópias repetidas são descartadas pelo servidor graças ao identificador do evento, que não muda nos reenvios (RNF26). Essa combinação evita a troca mais longa do QoS 2. As fotografias, maiores, seguem por HTTPS (Seção~\ref{sec:software}).
+
+\subsection{Trabalhos correlatos e produtos do mercado}
+\label{sec:correlatos}
+
+A detecção de sonolência por câmera é um tema extenso na literatura. \citeonline{soukupova-cech-2016} propuseram a razão de aspecto ocular, que estima a abertura dos olhos a partir de pontos do rosto e é usada até hoje para detectar piscadas e olhos fechados. Trabalhos mais recentes combinam essa medida com a abertura da boca, para reconhecer bocejos, e com a orientação da cabeça, para reconhecer distrações, muitas vezes em equipamentos de baixo custo e em tempo real \cite{albadawi2023,thampi2024,zambrano2026}, ou empregam redes neurais treinadas com imagens de motoristas \cite{safarov2023}. As revisões da área apontam que esses sistemas também podem usar o comportamento do veículo e sinais fisiológicos, e que a combinação de mais de uma fonte torna a detecção mais confiável \cite{sikander2019,albadawi2022}.
+
+Em outra linha, \citeonline{malekian2017} desenvolveram um sistema de gestão de frotas que lê a velocidade e o fluxo de ar admitido pelo motor pela tomada OBD-II, calcula a distância percorrida e o consumo de combustível, obtém a posição por GPS e envia os dados por Wi-Fi a um servidor, onde podem ser analisados. O sistema acompanha o veículo, mas não observa o motorista. O V-GUARD reúne as duas linhas: cada ocorrência detectada pela câmera é registrada junto com os dados do veículo nos segundos anteriores e posteriores.
+
+No mercado, os sistemas de alerta de sonolência e de distração passaram a ser obrigatórios nos carros novos da União Europeia \cite{eu2019}, e as revisões da área descrevem também produtos comerciais de detecção de fadiga vendidos separadamente \cite{sikander2019}. \textbf{[pendente: exemplos de produtos e suas funções, a partir de artigo de 2016 em diante]} Em comparação a esses produtos, o V-GUARD é um protótipo aberto e de baixo custo, com componentes de R\$~397,01 (Seção~\ref{sec:gestao}). Ele processa as imagens no próprio equipamento, continua registrando sem conexão com a internet e relaciona cada evento aos dados lidos pelo OBD-II. Por outro lado, não alerta o motorista no momento da ocorrência e ainda não teve sua taxa de acerto validada (Seção~\ref{sec:conclusoes}).
