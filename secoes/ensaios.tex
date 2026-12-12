@@ -55,17 +55,25 @@ Os dados do servidor registram um caso de desligamento durante a operação. Na 
 \subsection{Ensaio de envio após reconexão}
 \label{sec:ensaio-reconexao}
 
-A Figura~\ref{fig:atraso-envio} mostra, para cada evento, o tempo entre a ocorrência e o recebimento pelo servidor. Em 98 dos 108 eventos, esse atraso ficou abaixo de 15~s, com mediana de 12,2~s: o gerenciador espera os dez segundos finais da janela de telemetria antes de publicar o evento (Seção~\ref{sec:software-pi}), e o envio leva cerca de dois segundos. O gráfico omite um evento que ficou dez dias no cartão, descrito a seguir.
+As Figuras~\ref{fig:atraso-parado} e~\ref{fig:atraso-movimento} mostram, para cada evento, o tempo entre a ocorrência e o recebimento pelo servidor nas duas sessões no carro: parado na garagem, em 27/11, e em movimento, em 07/12. As sessões de bancada, com a ECU simulada, não aparecem nos gráficos. Considerando todas as sessões, em 98 dos 108 eventos, esse atraso ficou abaixo de 15~s, com mediana de 12,2~s: o gerenciador espera os dez segundos finais da janela de telemetria antes de publicar o evento (Seção~\ref{sec:software-pi}), e o envio leva cerca de dois segundos. Nas duas sessões no carro, a mediana também foi de 12,2~s: com o carro parado, 7 dos 8 eventos exibidos ficaram abaixo de 15~s; em movimento, 27 dos 34. Os gráficos omitem um evento de 27/11 que ficou dez dias no cartão, descrito a seguir.
 
 \begin{figure}[H]
     \centering
-    \caption{Atraso entre a ocorrência de cada evento e o seu recebimento pelo servidor.}
-    \label{fig:atraso-envio}
-    \includegraphics[width=.9\linewidth]{figuras/ensaios/atraso_envio.png}
+    \caption{Atraso de envio dos eventos com o carro parado na garagem (27/11).}
+    \label{fig:atraso-parado}
+    \includegraphics[width=.9\linewidth]{figuras/ensaios/atraso_parado.png}
     \fonte{Autoria própria.}
 \end{figure}
 
-Os maiores atrasos ocorreram quando o protótipo começou a operar sem conexão. Em 07/12, a Raspberry Pi registrou um evento cerca de quatro minutos antes de obter conexão. Ao conectar, enviou esse evento e um evento de 27/11 que havia ficado no cartão por dez dias, na ordem em que ocorreram. Os dois chegaram com fotografia, e nenhum evento foi duplicado: os 108 identificadores recebidos são distintos. A telemetria do intervalo sem conexão não foi reenviada, como previsto pelo QoS 0.
+\begin{figure}[H]
+    \centering
+    \caption{Atraso de envio dos eventos com o carro em movimento (07/12).}
+    \label{fig:atraso-movimento}
+    \includegraphics[width=.9\linewidth]{figuras/ensaios/atraso_movimento.png}
+    \fonte{Autoria própria.}
+\end{figure}
+
+Os maiores atrasos ocorreram quando o protótipo começou a operar sem conexão. Em 07/12, a Raspberry Pi registrou um evento cerca de quatro minutos antes de obter conexão, o primeiro ponto da Figura~\ref{fig:atraso-movimento}. Ao conectar, enviou esse evento e um evento de 27/11 que havia ficado no cartão por dez dias, na ordem em que ocorreram. Os dois chegaram com fotografia, e nenhum evento foi duplicado: os 108 identificadores recebidos são distintos. A telemetria do intervalo sem conexão não foi reenviada, como previsto pelo QoS 0.
 
 \subsection{Ensaio em veículo}
 \label{sec:ensaio-veiculo}
