@@ -11,6 +11,8 @@ A Figura~\ref{fig:arquitetura-vguard} mostra o comportamento geral do V-GUARD, q
     \fonte{Autoria própria.}
 \end{figure}
 
+
+
 As quatro regiões do estado ``Funcionando'' operam em paralelo, de modo que uma falha da câmera ou da detecção não interrompe a leitura dos dados do veículo. A telemetria e o estado do dispositivo são enviados apenas uma vez, enquanto cada evento é reenviado até que o servidor confirme a fotografia. Os registros já gravados no cartão são preservados em caso de falta de energia.
 
 \input{secoes/firmware-esp32}
