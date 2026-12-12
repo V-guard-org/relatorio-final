@@ -11,14 +11,13 @@ Na Raspberry Pi, o leitor serial verifica a integridade das linhas, contabiliza 
 
 \subsection{Protótipo final}
 
-A Figura~\ref{fig:vguard-montado} mostra o equipamento montado, fora do veículo.
+A Figura~\ref{fig:vguard-montado} mostra o equipamento montado, fora do veículo: a Raspberry Pi no case branco, a caixa do ESP32 com o cabo OBD-II, a \textit{webcam} USB e o carregador de 12~V. A Figura~\ref{fig:vguard-instalado} mostra a instalação no carro: (a) a Raspberry Pi no console central, ligada ao carregador, e (b) a caixa do ESP32 sob o painel, junto à tomada OBD-II.
 
 \begin{figure}[H]
     \centering
     \caption{V-GUARD montado, fora do veículo.}
     \label{fig:vguard-montado}
-    % TODO: trocar o marcador pela foto do V-GUARD montado, fora do carro.
-    \pendente{foto do V-GUARD fora do carro}
+    \includegraphics[width=.8\linewidth]{figuras/vguard-montado.png}
     \fonte{Autoria própria.}
 \end{figure}
 
@@ -26,8 +25,16 @@ A Figura~\ref{fig:vguard-montado} mostra o equipamento montado, fora do veículo
     \centering
     \caption{V-GUARD instalado no veículo.}
     \label{fig:vguard-instalado}
-    % TODO: trocar o marcador pela foto do V-GUARD instalado no carro, sem a placa do carro emprestado.
-    \pendente{foto do V-GUARD instalado no carro}
+    \begin{minipage}[t]{.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figuras/vguard-instalado1.png}\par
+        {\small (a) Raspberry Pi no console central.}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figuras/vguard-instalado2.png}\par
+        {\small (b) Caixa do ESP32 junto à tomada OBD-II.}
+    \end{minipage}
     \fonte{Autoria própria.}
 \end{figure}
 

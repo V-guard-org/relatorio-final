@@ -5,7 +5,8 @@
 
 % Descrever o procedimento: quem, onde, quantas repetições de cada roteiro.
 
-A Figura~\ref{fig:eventos-sessao} mostra os eventos que a visão computacional gerou em cada sessão da Tabela~\ref{tab:sessoes}. As duas sessões diurnas produziram 54 eventos, todos de distração. As três noturnas também somaram 54: 47 de distração e os 7 de fadiga. Na sessão em movimento de 07/12, foram 30 eventos de distração e 4 de fadiga em 18 minutos. Em todas as sessões, a equipe usou a câmera OV5647, com iluminação infravermelha. Como o cabo plano não alcançava a posição prevista na caixa, a câmera foi ligada por uma conexão improvisada, com fios expostos; a \textit{webcam} só substituiu a câmera no vídeo final (Seção~\ref{sec:conclusoes}).
+A Figura~\ref{fig:eventos-sessao} mostra os eventos que a visão computacional gerou em cada sessão da Tabela~\ref{tab:sessoes}. As sessões diurnas produziram 259 eventos, 236 de distração e 23 de fadiga, e as noturnas, 55, sendo 48 de distração e 7 de fadiga. Na sessão em movimento de 07/12, foram 31 eventos de distração e 4 de fadiga em 18 minutos. Nas cinco primeiras sessões, a equipe usou a câmera OV5647, com iluminação infravermelha. Como o cabo plano não alcançava a posição prevista na caixa, a câmera foi ligada por uma conexão improvisada, com fios expostos. Em 12/12, já foi usada a \textit{webcam} USB do vídeo final (Seção~\ref{sec:conclusoes}).
+% TODO: confirmar qual câmera foi usada em 11/12.
 
 \begin{figure}[H]
     \centering
@@ -15,57 +16,59 @@ A Figura~\ref{fig:eventos-sessao} mostra os eventos que a visão computacional g
     \fonte{Autoria própria.}
 \end{figure}
 
-O servidor guarda apenas os eventos detectados. Para calcular a taxa de acerto, é preciso também o roteiro de cada ensaio: quantas vezes cada situação foi encenada, com qual câmera e em qual condição de luz. A Tabela~\ref{tab:deteccao-camera} compara a detecção facial com cada câmera, e a Tabela~\ref{tab:dia-noite} compara as condições de dia e de noite. [Pendente: tentativas por roteiro.]
+O servidor guarda apenas os eventos detectados. Para calcular a taxa de acerto, é preciso também o roteiro de cada ensaio: quantas vezes cada situação foi encenada, com qual câmera e em qual condição de luz. Como esse número não foi registrado nos ensaios, a taxa de acerto não pôde ser calculada.
+% A Tabela~\ref{tab:deteccao-camera} compara a detecção facial com cada câmera, e a Tabela~\ref{tab:dia-noite} compara as condições de dia e de noite.
 
 %%TESTE-NOME COMMIT
-\begin{table}[H]
-    \centering
-    \caption{Detecção facial com cada câmera.}
-    \label{tab:deteccao-camera}
-    \begin{tabular}{lccc}
-        \hline
-        Câmera & Tentativas & Detectados & Taxa (\%) \\
-        \hline
-        % TODO: preencher tentativas, detectados e taxa de cada câmera a partir do roteiro dos ensaios.
-        OV5647 (IR) & -- & -- & -- \\
-        \textit{Webcam} & -- & -- & -- \\
-        \hline
-    \end{tabular}
-    \fonte{Autoria própria.}
-\end{table}
-
-\begin{table}[H]
-    \centering
-    \caption{Detecção de dia e de noite.}
-    \label{tab:dia-noite}
-    \begin{tabular}{lccc}
-        \hline
-        Condição & Tentativas & Detectados & Taxa (\%) \\
-        \hline
-        % TODO: preencher tentativas, detectados e taxa de dia e de noite a partir do roteiro dos ensaios.
-        Dia & -- & -- & -- \\
-        Noite & -- & -- & -- \\
-        \hline
-    \end{tabular}
-    \fonte{Autoria própria.}
-\end{table}
-
-As Figuras~\ref{fig:ear-mar-tempo} e~\ref{fig:yaw-pitch-tempo} mostram a evolução das métricas durante um ensaio.
-
-\begin{figure}[H]
-    \centering
-    \caption{EAR e MAR ao longo do tempo.}
-    \label{fig:ear-mar-tempo}
-    % TODO: gerar o gráfico de EAR e MAR ao longo de um ensaio, com o limiar de 0,60 e o evento marcado.
-    \pendente{gráfico EAR/MAR \(\times\) tempo, com o limiar de 0,60 e o evento marcado}
-    \fonte{Autoria própria.}
-\end{figure}
-
-\begin{figure}[H]
-    \centering
-    \caption{\textit{Yaw} e \textit{pitch} ao longo do tempo.}
-    \label{fig:yaw-pitch-tempo}
-    % TODO: gerar o gráfico de yaw e pitch ao longo de um ensaio, com os limiares de 25° e 20°.
-    \pendente{gráfico \textit{yaw}/\textit{pitch} \(\times\) tempo, com os limiares de 25° e 20°}
-    \fonte{Autoria própria.}
-\end{figure}
+% TODO (ensaio não realizado): tabelas de taxa de acerto por câmera e de dia x noite (faltam as tentativas de cada roteiro) e gráficos de EAR/MAR e yaw/pitch ao longo de um ensaio (o servidor não guarda essas medidas).
+% \begin{table}[H]
+%     \centering
+%     \caption{Detecção facial com cada câmera.}
+%     \label{tab:deteccao-camera}
+%     \begin{tabular}{lccc}
+%         \hline
+%         Câmera & Tentativas & Detectados & Taxa (\%) \\
+%         \hline
+%         % TODO: preencher tentativas, detectados e taxa de cada câmera a partir do roteiro dos ensaios.
+%         OV5647 (IR) & -- & -- & -- \\
+%         \textit{Webcam} & -- & -- & -- \\
+%         \hline
+%     \end{tabular}
+%     \fonte{Autoria própria.}
+% \end{table}
+%
+% \begin{table}[H]
+%     \centering
+%     \caption{Detecção de dia e de noite.}
+%     \label{tab:dia-noite}
+%     \begin{tabular}{lccc}
+%         \hline
+%         Condição & Tentativas & Detectados & Taxa (\%) \\
+%         \hline
+%         % TODO: preencher tentativas, detectados e taxa de dia e de noite a partir do roteiro dos ensaios.
+%         Dia & -- & -- & -- \\
+%         Noite & -- & -- & -- \\
+%         \hline
+%     \end{tabular}
+%     \fonte{Autoria própria.}
+% \end{table}
+%
+% As Figuras~\ref{fig:ear-mar-tempo} e~\ref{fig:yaw-pitch-tempo} mostram a evolução das métricas durante um ensaio.
+%
+% \begin{figure}[H]
+%     \centering
+%     \caption{EAR e MAR ao longo do tempo.}
+%     \label{fig:ear-mar-tempo}
+%     % TODO: gerar o gráfico de EAR e MAR ao longo de um ensaio, com o limiar de 0,60 e o evento marcado.
+%     \pendente{gráfico EAR/MAR \(\times\) tempo, com o limiar de 0,60 e o evento marcado}
+%     \fonte{Autoria própria.}
+% \end{figure}
+%
+% \begin{figure}[H]
+%     \centering
+%     \caption{\textit{Yaw} e \textit{pitch} ao longo do tempo.}
+%     \label{fig:yaw-pitch-tempo}
+%     % TODO: gerar o gráfico de yaw e pitch ao longo de um ensaio, com os limiares de 25° e 20°.
+%     \pendente{gráfico \textit{yaw}/\textit{pitch} \(\times\) tempo, com os limiares de 25° e 20°}
+%     \fonte{Autoria própria.}
+% \end{figure}
