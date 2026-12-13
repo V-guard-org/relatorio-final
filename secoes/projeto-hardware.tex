@@ -13,7 +13,10 @@ A Figura~\ref{fig:esquematico} apresenta as conexões de alimentação e de sina
 
 A alimentação vem da tomada de 12~V do veículo e passa por um fusível antes de se dividir em dois ramos. No primeiro, um carregador veicular USB fornece 5~V à Raspberry Pi~4, que alimenta o ESP32 pelo mesmo cabo USB usado para transmitir dados. No segundo, o conversor LM2596 alimenta o modem 4G. Um capacitor na saída do conversor foi incluído para ajudar a limitar quedas de tensão durante os picos de corrente do modem. A Raspberry Pi aciona o pino \texttt{PWRKEY} do modem por meio de um transistor.
 
-Na caixa do ESP32, o módulo CAN e o cartão microSD usam barramentos SPI separados. Como o módulo CAN opera em 5~V, um conversor de nível adapta os sinais SPI entre o módulo e o ESP32, que opera em 3,3~V. O acelerômetro ADXL345 se comunica com o ESP32 por I\textsuperscript{2}C. O módulo CAN se conecta aos pinos 6 (CAN-H) e 14 (CAN-L) da tomada OBD-II e foi configurado para operar a 500~kbit/s.
+% Sem conversor de nível (confirmado pela equipe em 13/12):
+% Na caixa do ESP32, o módulo CAN e o cartão microSD usam barramentos SPI separados. Como o módulo CAN opera em 5~V, um conversor de nível adapta os sinais SPI entre o módulo e o ESP32, que opera em 3,3~V.
+% TODO: sem conversor, o MISO do MCP2515 (5 V) chega direto a um pino de 3,3 V do ESP32; avaliar se isso entra nas limitações.
+Na caixa do ESP32, o módulo CAN e o cartão microSD usam barramentos SPI separados. O módulo CAN recebe 5~V do pino VIN do ESP32, e os sinais SPI são ligados diretamente aos pinos do ESP32. O acelerômetro ADXL345 se comunica com o ESP32 por I\textsuperscript{2}C. O módulo CAN se conecta aos pinos 6 (CAN-H) e 14 (CAN-L) da tomada OBD-II e foi configurado para operar a 500~kbit/s.
 % A Figura~\ref{fig:diag-hw} detalha as ligações entre os módulos apresentados na Seção~\ref{sec:arquitetura}, com os pinos usados.
 
 % \begin{figure}[H]
