@@ -1,7 +1,7 @@
 \section{Projeto de \textit{hardware}}
 \label{sec:hardware}
 
-A Figura~\ref{fig:esquematico} apresenta o esquemático simplificado do V-GUARD, com as portas de cada módulo e as ligações entre eles. A câmera representada é a OV5647, ligada pela interface CSI, prevista no projeto; na montagem final, ela foi substituída por uma \textit{webcam} USB, pelo motivo discutido na Seção~\ref{sec:conclusoes}.
+A Figura~\ref{fig:esquematico} apresenta as conexões de alimentação e de sinais do V-GUARD. O esquemático representa a configuração com a câmera OV5647 ligada pela interface CSI, usada nos primeiros ensaios. Na sessão de 12/12 e no vídeo final, a Raspberry Pi recebeu as imagens de uma \textit{webcam} USB.
 
 \begin{figure}[H]
     \centering
@@ -11,9 +11,9 @@ A Figura~\ref{fig:esquematico} apresenta o esquemático simplificado do V-GUARD,
     \fonte{Autoria própria.}
 \end{figure}
 
-A alimentação vem da tomada de 12~V do veículo, que é desligada junto com a chave, e passa por um fusível antes de se dividir em dois ramos. No primeiro, um carregador veicular USB converte os 12~V para os 5~V da Raspberry Pi 4, que repassa 5~V ao ESP32 pelo mesmo cabo USB que transporta os dados. O segundo ramo, com o conversor LM2596, é dedicado ao modem 4G e tem um capacitor reservatório na saída, para que os picos de corrente da transmissão celular não derrubem a tensão dos demais módulos. A Raspberry Pi liga o modem pelo pino PWRKEY, acionado por um transistor.
+A alimentação vem da tomada de 12~V do veículo e passa por um fusível antes de se dividir em dois ramos. No primeiro, um carregador veicular USB fornece 5~V à Raspberry Pi~4, que alimenta o ESP32 pelo mesmo cabo USB usado para transmitir dados. No segundo, o conversor LM2596 alimenta o modem 4G. Um capacitor na saída do conversor foi incluído para ajudar a limitar quedas de tensão durante os picos de corrente do modem. A Raspberry Pi aciona o pino \texttt{PWRKEY} do modem por meio de um transistor.
 
-Na caixa do ESP32, o módulo CAN e o cartão microSD usam barramentos SPI separados. Como o módulo CAN opera em 5~V, um conversor de nível adapta os sinais SPI aos 3,3~V do ESP32. O acelerômetro ADXL345 usa o barramento I\textsuperscript{2}C, e o módulo CAN liga-se aos pinos 6 (CAN-H) e 14 (CAN-L) da tomada OBD-II, cuja rede opera a 500~kbit/s. 
+Na caixa do ESP32, o módulo CAN e o cartão microSD usam barramentos SPI separados. Como o módulo CAN opera em 5~V, um conversor de nível adapta os sinais SPI entre o módulo e o ESP32, que opera em 3,3~V. O acelerômetro ADXL345 se comunica com o ESP32 por I\textsuperscript{2}C. O módulo CAN se conecta aos pinos 6 (CAN-H) e 14 (CAN-L) da tomada OBD-II e foi configurado para operar a 500~kbit/s.
 % A Figura~\ref{fig:diag-hw} detalha as ligações entre os módulos apresentados na Seção~\ref{sec:arquitetura}, com os pinos usados.
 
 % \begin{figure}[H]
@@ -24,11 +24,11 @@ Na caixa do ESP32, o módulo CAN e o cartão microSD usam barramentos SPI separa
 %     \fonte{Autoria própria.}
 % \end{figure}
 
-Os componentes do ESP32 foram soldados em uma placa universal, mostrada na Figura~\ref{fig:placa-universal}.
+A Figura~\ref{fig:placa-universal} mostra a placa universal montada na caixa do ESP32.
 
 \begin{figure}[H]
     \centering
-    \caption{Placa universal do ESP32.}
+    \caption{Montagem da placa universal na caixa do ESP32.}
     \label{fig:placa-universal}
     \includegraphics[width=\linewidth]{figuras/placa-universal.png}
     \fonte{Autoria própria.}
