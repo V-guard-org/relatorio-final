@@ -1,9 +1,9 @@
 \subsection{Proposta}
 \label{sec:proposta}
 
-O V-GUARD é um protótipo desenvolvido na disciplina de Oficinas de Integração 2 com o objetivo de registrar momentos de risco ao volante. Trata-se de um equipamento instalado no carro que observa o motorista por meio de uma câmera e, ao mesmo tempo, coleta informações do próprio veículo, como velocidade, localização e movimentos bruscos. Quando percebe sinais de cansaço ou distração, o sistema guarda um registro do ocorrido, que pode ser consultado depois em um painel na internet.
+Desenvolvido na disciplina de Oficinas de Integração 2, o V-GUARD é um protótipo veicular que associa sinais de fadiga e distração do motorista a dados como velocidade, posição e aceleração do veículo. Quando o sistema detecta um desses sinais, registra a ocorrência para consulta posterior em um painel \textit{web}.
 
-Para isso, o projeto reúne duas placas que trabalham em conjunto: a Raspberry Pi, um computador de placa única, analisa as imagens da câmera e organiza os registros, enquanto o ESP32, um microcontrolador, lê os sensores e a porta de diagnóstico do carro. As duas placas ficam em caixas separadas e trocam informações entre si continuamente. Os dados são salvos em um cartão de memória e, quando há conexão disponível, são enviados a um servidor, o que permite que o equipamento funcione mesmo em locais sem acesso à internet.
+A Raspberry Pi analisa as imagens da câmera e organiza os registros, enquanto o ESP32 coleta as medições do acelerômetro e consulta os parâmetros disponíveis na interface OBD-II. As duas placas ficam em caixas separadas e se comunicam por USB. Durante interrupções de rede, o protótipo continua registrando os eventos no cartão de memória e os envia ao servidor quando a conexão é restabelecida.
 
 \subsection{Objetivos}
 \label{sec:objetivos}
@@ -15,10 +15,10 @@ Desenvolver um protótipo de equipamento para veículos capaz de identificar, po
 \subsubsection{Objetivos específicos}
 
 \begin{itemize}
-    \item[OE1:] Coletar continuamente informações do veículo, como localização, velocidade, rotação do motor e movimentos bruscos, sem que a falta de algum desses dados interrompa o funcionamento do sistema.
+    \item[OE1:] Coletar continuamente informações do veículo, como localização, velocidade, rotação do motor e acelerações do veículo, sem que a falta de algum desses dados interrompa o funcionamento do sistema.
     \item[OE2:] Identificar, a partir das imagens da câmera, situações em que o motorista boceja de forma prolongada, desvia a cabeça da via por tempo prolongado ou deixa de aparecer na imagem.
-    \item[OE3:] Registrar cada ocorrência com data, horário, informações do veículo e uma fotografia do motorista.
-    \item[OE4:] Armazenar os registros no próprio equipamento, de modo que não sejam perdidos em caso de falta de energia ou de conexão.
+    \item[OE3:] Registrar cada ocorrência com data, horário, informações do veículo e uma fotografia capturada no momento da detecção.
+    \item[OE4:] Armazenar os registros localmente para manter a operação durante interrupções de rede e reduzir o risco de perda ou corrupção dos dados em cortes de energia.
     \item[OE5:] Enviar os registros a um servidor sempre que houver conexão disponível, pela rede Wi-Fi ou pela rede de celular.
     \item[OE6:] Disponibilizar um painel na internet para a consulta das ocorrências, das fotografias e do trajeto percorrido pelo veículo em um mapa.
 \end{itemize}
@@ -36,7 +36,7 @@ A Figura~\ref{fig:overview} resume o funcionamento pretendido do V-GUARD: as fon
 \subsection{Requisitos e escopo}
 \label{sec:requisitos}
 
-Os requisitos do V-GUARD foram definidos no plano de projeto: 32 requisitos funcionais (RF) formam a versão mínima do produto, outros cinco (RF33 a RF37) são extensões opcionais, e 28 requisitos não funcionais (RNF) tratam de confiabilidade, segurança e operação. O Quadro~\ref{qua:requisitos} resume os principais, com a redação ajustada às mudanças feitas ao longo do projeto, discutidas na Seção~\ref{sec:conclusoes}. A última coluna indica o objetivo específico (Seção~\ref{sec:objetivos}) que cada requisito atende; o RNF10 não corresponde a um objetivo, mas delimita o escopo, pois garante que o equipamento não interfira no funcionamento do veículo.
+Os requisitos do V-GUARD foram definidos no plano de projeto: 32 requisitos funcionais (RF) formam a versão mínima do produto, outros cinco (RF33 a RF37) são extensões opcionais, e 28 requisitos não funcionais (RNF) tratam de confiabilidade, segurança e operação. O Quadro~\ref{qua:requisitos} resume os principais, com a redação ajustada às mudanças feitas ao longo do projeto, discutidas na Seção~\ref{sec:conclusoes}. A última coluna indica o objetivo específico (Seção~\ref{sec:objetivos}) associado a cada requisito. O RNF10 delimita o escopo da comunicação com o veículo, restringindo as transmissões no barramento CAN a requisições de diagnóstico.
 
 \begin{quadro}[H]
 \centering
@@ -59,7 +59,7 @@ RF09--RF13 & Gerar um evento com identificador único, data, horário, fotografi
 \hline
 RF14 & Gravar localmente a telemetria e os eventos antes de qualquer tentativa de envio. & OE4 \\
 \hline
-RF17 & Preservar uma janela de telemetria anterior e posterior a cada evento. & OE3 \\
+RF17 & Associar ao evento as medições disponíveis do veículo, como velocidade, rotação do motor, posição e aceleração, registradas nos dez segundos anteriores e nos dez segundos posteriores à detecção. & OE3 \\
 \hline
 RF22 & Considerar um dado sincronizado somente após a confirmação do servidor. & OE5 \\
 \hline
@@ -88,7 +88,7 @@ Dentro do escopo, o V-GUARD:
     \item lê os dados do veículo pela tomada OBD-II, como velocidade e rotação do motor;
     \item registra a posição, a trajetória e a movimentação do veículo pelo GNSS e pelo acelerômetro;
     \item gera eventos com data, horário, dados do veículo e fotografia, preservando os segundos anteriores e posteriores à detecção;
-    \item funciona sem internet, guardando os registros no cartão de memória e enviando-os ao servidor quando houver conexão;
+    \item continua gravando a telemetria e os eventos no cartão de memória durante interrupções de rede. Os eventos pendentes são enviados ao servidor quando a conexão é restabelecida.
     \item disponibiliza um painel \textit{web} para consultar os eventos, as fotografias e a trajetória do veículo.
 \end{itemize}
 
