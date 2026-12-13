@@ -1,13 +1,13 @@
 \section{Projeto mecânico}
 \label{sec:compartimentos}
 
-A Raspberry Pi e o ESP32 ficam em caixas separadas, impressas em 3D.
+As duas caixas foram impressas em 3D. Para a Raspberry Pi, a equipe adotou um modelo modular de código aberto. Para o ESP32, projetou uma caixa para acomodar a placa universal e permitir a passagem dos cabos.
 
-A Raspberry Pi foi acomodada em um \textit{case} modular de código aberto \cite{printables-rpi-case}, composto por três peças que se encaixam sem parafusos (Figura~\ref{fig:modelo-3d}). A base possui aberturas de ventilação e abas de fixação. As Figuras~\ref{fig:impressoes-3d} e~\ref{fig:case-impresso} mostram a impressão e as peças prontas.
+O modelo adotado para a Raspberry Pi \cite{printables-rpi-case} tem três peças que se encaixam sem parafusos (Figura~\ref{fig:modelo-3d}). A base possui aberturas de ventilação e abas de fixação. As Figuras~\ref{fig:impressoes-3d} e~\ref{fig:case-impresso} mostram a impressão e as peças prontas.
 
 \begin{figure}[H]
     \centering
-    \caption{Modelo 3D do \textit{case} da Raspberry Pi.}
+    \caption{Modelo 3D da caixa da Raspberry Pi.}
     \label{fig:modelo-3d}
     \includegraphics[width=.75\linewidth]{figuras/impressao/modelo_rasp_case.png}
     \fonte{Printables ({\normalfont\url{https://www.printables.com/model/106225}}).}
@@ -15,7 +15,7 @@ A Raspberry Pi foi acomodada em um \textit{case} modular de código aberto \cite
 
 \begin{figure}[H]
     \centering
-    \caption{Impressão das peças do \textit{case} da Raspberry Pi.}
+    \caption{Impressão das peças da caixa da Raspberry Pi.}
     \label{fig:impressoes-3d}
     \includegraphics[width=.8\linewidth]{figuras/impressao/rasp_case_imprimindo.jpeg}
     \fonte{Autoria própria.}
@@ -23,13 +23,13 @@ A Raspberry Pi foi acomodada em um \textit{case} modular de código aberto \cite
 
 \begin{figure}[H]
     \centering
-    \caption{Peças impressas do \textit{case} da Raspberry Pi.}
+    \caption{Peças impressas da caixa da Raspberry Pi.}
     \label{fig:case-impresso}
     \includegraphics[width=.4\linewidth]{figuras/impressao/rasp_case.jpeg}
     \fonte{Autoria própria.}
 \end{figure}
 
-Os componentes do ESP32 foram soldados em uma placa universal (Figura~\ref{fig:placa-universal}) e acomodados em uma caixa própria, modelada pela equipe e impressa no Laboratório PROTO da UTFPR. A caixa tem duas peças (Figura~\ref{fig:caixa-esp32}). A base, que recebe a placa, mede 100~\(\times\)~100~\(\times\)~35~mm, com paredes de 4~mm e fundo de 5~mm, e uma das paredes tem um furo de 24~mm de diâmetro para a passagem dos cabos. A tampa, de 108,2~\(\times\)~108,2~\(\times\)~8~mm, encaixa por fora das paredes da base e traz o nome do projeto gravado. A Figura~\ref{fig:desenho-esp32} apresenta as vistas das duas peças com as cotas, obtidas dos arquivos do modelo.
+A caixa do ESP32 foi impressa no Laboratório PROTO da UTFPR e é composta pela base e pela tampa (Figura~\ref{fig:caixa-esp32}). A base que acomoda a placa universal (Figura~\ref{fig:placa-universal}) mede 100~\(\times\)~100~\(\times\)~35~mm, com paredes de 4~mm e fundo de 5~mm. Uma abertura lateral de 24~mm de diâmetro permite a passagem dos cabos. A tampa mede 108,2~\(\times\)~108,2~\(\times\)~8~mm, encaixa-se sobre a base e traz o nome do projeto gravado. A Figura~\ref{fig:desenho-esp32} apresenta as vistas cotadas das duas peças, obtidas dos arquivos do modelo.
 
 \begin{figure}[H]
     \centering
@@ -47,14 +47,14 @@ Os componentes do ESP32 foram soldados em uma placa universal (Figura~\ref{fig:p
     \fonte{Autoria própria.}
 \end{figure}
 
-A Figura~\ref{fig:posicao-caixas} indica a posição de cada componente no veículo. A caixa roxa do ESP32 fica sob o painel, do lado do motorista, próxima à tomada OBD-II, o que mantém curto o cabo do barramento CAN. A caixa laranja da Raspberry Pi fica no console central, onde recebe os 12~V do veículo. As duas caixas são ligadas por um cabo USB, que transporta os dados e a alimentação de 5~V do ESP32. A \textit{webcam} fica junto ao retrovisor, voltada para o motorista, e seu cabo desce pela coluna até a Raspberry Pi 4.
+Na Figura~\ref{fig:posicao-caixas}, a caixa do ESP32 aparece em roxo, sob o painel do lado do motorista e próxima à tomada OBD-II, o que permite usar um cabo curto. A caixa da Raspberry Pi aparece em laranja, no console central. Nessa posição, a Raspberry Pi é alimentada por um carregador USB ligado à tomada de 12~V do veículo. A \textit{webcam} fica junto ao retrovisor, voltada para o motorista, e seu cabo segue pela coluna até a Raspberry Pi.
 
 \begin{figure}[H]
     \centering
     \caption{Posição dos componentes no veículo.}
     \label{fig:posicao-caixas}
     \includegraphics[width=.6\linewidth]{figuras/diagramas/posicionamento_pecas.jpg}\par
-    {\footnotesize Roxo: caixa com a placa universal e ESP32. Laranja: \textit{case} da Raspberry Pi.\\
+    {\footnotesize Caixa do ESP32 em roxo e caixa da Raspberry Pi em laranja.\\
     Linhas verdes: cabos (OBD-II, USB entre as caixas, cabo da câmera e alimentação de 12~V).\par}
     \fonte{Autoria própria.}
 \end{figure}
