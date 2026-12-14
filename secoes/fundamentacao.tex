@@ -1,14 +1,14 @@
 \section{Fundamentação teórica}
 \label{sec:fundamentacao}
 
-O V-GUARD consulta os dados do veículo pela interface OBD-II sobre a rede CAN e publica a telemetria e os eventos por MQTT. Os trabalhos correlatos ajudam a situar essa combinação de aquisição veicular e monitoramento do condutor.
+O V-GUARD consulta os dados do veículo pela interface OBD-II sobre a rede CAN e publica a telemetria e os eventos por MQTT. Esta seção apresenta esses dois protocolos e os trabalhos correlatos. As medidas faciais usadas na detecção, como as razões de aspecto ocular e bucal e a orientação da cabeça, são descritas com a implementação, na Seção~\ref{sec:visao-computacional}.
 
 \subsection{Rede CAN e diagnóstico OBD-II}
 \label{sec:fund-can}
 
 A rede CAN (\textit{Controller Area Network}) é um barramento compartilhado pelas unidades eletrônicas do veículo. Quando duas unidades iniciam a transmissão ao mesmo tempo, a arbitragem dá prioridade ao quadro de menor identificador numérico entre quadros de mesmo formato \cite{young2019,iso11898-2024}.
 
-O OBD-II (\textit{On-Board Diagnostics}) padroniza o acesso aos dados do veículo pela tomada de diagnóstico. A ISO 15765-4 define o transporte do diagnóstico relacionado a emissões pela rede CAN \cite{iso15765-2021}. O serviço 01, definido pela SAE J1979, permite consultar parâmetros como velocidade e rotação do motor. Cada parâmetro tem um identificador (PID) e uma regra de conversão \cite{sae-fw-j1979}. No V-GUARD, as transmissões no barramento CAN se limitam a consultas de diagnóstico (RNF10, Quadro~\ref{qua:requisitos}). Como os parâmetros disponíveis variam entre veículos, o \textit{firmware} consulta os PIDs suportados antes de iniciar as leituras periódicas (Seção~\ref{sec:firmware-esp32}).
+O OBD-II (\textit{On-Board Diagnostics}) padroniza o acesso aos dados do veículo pela tomada de diagnóstico. A ISO 15765-4 estabelece os requisitos do diagnóstico relacionado a emissões pela rede CAN, como as taxas de 250 ou 500~kbit/s, os identificadores de 11 ou 29 bits e os tempos de resposta \cite{iso15765-2021}. O V-GUARD opera a 500~kbit/s com identificadores de 11 bits. O serviço 01, definido pela SAE J1979, permite consultar parâmetros como velocidade e rotação do motor. Cada parâmetro tem um identificador (PID) e uma regra de conversão \cite{sae-fw-j1979}. No V-GUARD, as transmissões no barramento CAN se limitam a consultas de diagnóstico (RNF10, Quadro~\ref{qua:requisitos}). Como os parâmetros disponíveis variam entre veículos, o \textit{firmware} consulta os PIDs suportados antes de iniciar as leituras periódicas (Seção~\ref{sec:firmware-esp32}).
 
 \subsection{MQTT e níveis de qualidade de serviço}
 \label{sec:fund-mqtt}
@@ -28,7 +28,7 @@ O V-GUARD usa o MQTT 3.1.1. O dispositivo publica a telemetria periódica e seu 
 \subsection{Trabalhos correlatos e produtos do mercado}
 \label{sec:correlatos}
 
-\citeonline{soukupova-cech-2016} utilizaram a razão de aspecto ocular para detectar piscadas a partir de pontos de referência do rosto. Trabalhos posteriores analisam também a abertura da boca para reconhecer bocejos e a orientação da cabeça como indício de distração \cite{albadawi2023,thampi2024,zambrano2026}. Outra abordagem usa redes neurais treinadas com imagens de motoristas \cite{safarov2023}. Revisões da área indicam que combinar medidas faciais, dados veiculares e sinais fisiológicos pode melhorar a confiabilidade da detecção \cite{sikander2019,albadawi2022}.
+\citeonline{soukupova-cech-2016} utilizaram a razão de aspecto ocular para detectar piscadas a partir de pontos de referência do rosto. Trabalhos posteriores analisam também a abertura da boca para reconhecer bocejos e a orientação da cabeça como indício de distração \cite{albadawi2023,thampi2024,zambrano2026}. Outra abordagem usa redes neurais treinadas com imagens de motoristas \cite{safarov2023}. Revisões da área indicam que combinar medidas faciais, dados veiculares e sinais fisiológicos pode melhorar a confiabilidade da detecção \cite{sikander2019,albadawi2022}. No V-GUARD, a fadiga é sinalizada pela abertura prolongada da boca, e o fechamento dos olhos apenas reforça a pontuação de uma distração já detectada (Seção~\ref{sec:visao-computacional}).
 
 Na aquisição veicular, \citeonline{malekian2017} desenvolveram um sistema de gestão de frotas que combina leituras pela interface OBD-II e localização por GPS. Os dados são enviados por Wi-Fi a um servidor para análise. O V-GUARD reúne essas abordagens ao associar cada evento detectado pela câmera às medições disponíveis do veículo antes e depois da detecção.
 

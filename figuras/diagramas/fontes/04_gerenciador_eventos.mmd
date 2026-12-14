@@ -40,8 +40,7 @@ stateDiagram-v2
     state "Vida de um evento" as TUDO
     state TUDO {
         state "Descartado" as DESCARTADO
-        DESCARTADO : mesmo tipo há pouco tempo (5 s, ou 5 min no sem rosto)
-        DESCARTADO : ou sem rosto com o carro parado ou sem velocidade conhecida
+        DESCARTADO : mesmo tipo há menos de 5 s
         state "Salvo no cartão da Raspberry Pi" as SALVO
         SALVO : foto e dados do carro no instante do evento (leituras de até 3 s)
         state "Esperando a janela" as JANELA
@@ -60,8 +59,8 @@ stateDiagram-v2
         state "Apagado do cartão" as APAGADO
         APAGADO : previsto (cartão acima de 80%), ainda não acionado no código
 
-        [*] --> DESCARTADO : fadiga, distração ou sem rosto, barrados pelos filtros
-        [*] --> SALVO : fadiga, distração ou sem rosto detectados
+        [*] --> DESCARTADO : fadiga ou distração, barrados pelo filtro
+        [*] --> SALVO : fadiga ou distração detectados
         SALVO --> JANELA : na mesma hora
         JANELA --> ESPERANDO : 12 s depois do evento
         ESPERANDO --> PUBLICANDO : enlace autorizado (4G, ou Wi-Fi listado no VGUARD_WIFI) e MQTT conectado

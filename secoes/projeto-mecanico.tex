@@ -29,7 +29,7 @@ O modelo adotado para a Raspberry Pi \cite{printables-rpi-case} tem três peças
     \fonte{Autoria própria.}
 \end{figure}
 
-A caixa do ESP32 foi impressa no Laboratório PROTO da UTFPR e é composta pela base e pela tampa (Figura~\ref{fig:caixa-esp32}). A base que acomoda a placa universal (Figura~\ref{fig:placa-universal}) mede 100~\(\times\)~100~\(\times\)~35~mm, com paredes de 4~mm e fundo de 5~mm. Uma abertura lateral de 24~mm de diâmetro permite a passagem dos cabos. A tampa mede 108,2~\(\times\)~108,2~\(\times\)~8~mm, encaixa-se sobre a base e traz o nome do projeto gravado. A Figura~\ref{fig:desenho-esp32} apresenta as vistas cotadas das duas peças, obtidas dos arquivos do modelo.
+A caixa do ESP32 foi impressa no Laboratório PROTO da UTFPR e é composta pela base e pela tampa (Figura~\ref{fig:caixa-esp32}). A base que acomoda a placa universal (Figura~\ref{fig:placa-universal}) mede 100~\(\times\)~100~\(\times\)~35~mm, com paredes de 4~mm e fundo de 5~mm. Uma abertura lateral de 24~mm de diâmetro permite a passagem dos cabos. A tampa mede 108,2~\(\times\)~108,2~\(\times\)~8~mm, encaixa-se sobre a base e traz o nome do projeto gravado. A Figura~\ref{fig:desenho-esp32} apresenta as vistas cotadas das duas peças, obtidas dos arquivos do modelo. As cores da Figura~\ref{fig:caixa-esp32} são as da renderização: a base foi impressa em roxo e a tampa em preto.
 
 \begin{figure}[H]
     \centering
@@ -47,14 +47,14 @@ A caixa do ESP32 foi impressa no Laboratório PROTO da UTFPR e é composta pela 
     \fonte{Autoria própria.}
 \end{figure}
 
-Na Figura~\ref{fig:posicao-caixas}, a caixa do ESP32 aparece em roxo, sob o painel do lado do motorista e próxima à tomada OBD-II, o que permite usar um cabo curto. A caixa da Raspberry Pi aparece em laranja, no console central. Nessa posição, a Raspberry Pi é alimentada por um carregador USB ligado à tomada de 12~V do veículo. A \textit{webcam} fica junto ao retrovisor, voltada para o motorista, e seu cabo segue pela coluna até a Raspberry Pi.
+Na Figura~\ref{fig:posicao-caixas}, a caixa do ESP32 fica sob o painel, do lado do motorista, próxima à tomada OBD-II, o que permite usar um cabo curto. A caixa da Raspberry Pi fica no console central, junto à tomada de 12~V do veículo. Um carregador USB veicular ligado a essa tomada alimenta a Raspberry Pi pelo conector USB-C. O modem A7670SA, com as antenas LTE e GNSS, é ligado a uma porta USB da Raspberry Pi, que também o alimenta. A câmera, a OV5647 pela interface CSI ou a \textit{webcam} USB, fica voltada para o motorista e é ligada à Raspberry Pi. Na figura, a posição do modem, das antenas e da câmera é apenas ilustrativa.
 
 \begin{figure}[H]
     \centering
     \caption{Posição dos componentes no veículo.}
     \label{fig:posicao-caixas}
     \includegraphics[width=.6\linewidth]{figuras/diagramas/posicionamento_pecas.jpg}\par
-    {\footnotesize Caixa do ESP32 em roxo e caixa da Raspberry Pi em laranja.\\
-    Linhas verdes: cabos (OBD-II, USB entre as caixas, cabo da câmera e alimentação de 12~V).\par}
+    {\footnotesize Cores da ilustração: caixa do ESP32 em roxo, caixa da Raspberry Pi em laranja e modem 4G/GNSS em azul.\\
+    Linhas verdes: cabos (OBD-II, USB entre as caixas, USB do modem, cabo da câmera e alimentação pela tomada de 12~V).\par}
     \fonte{Autoria própria.}
 \end{figure}

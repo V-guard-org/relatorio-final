@@ -41,7 +41,7 @@ stateDiagram-v2
     state "Ligado" as LIGADO
 
     [*] --> DESLIGADO
-    DESLIGADO --> LIGADO : o motorista liga o carro
+    DESLIGADO --> LIGADO : carro ligado e sistema iniciado por quem opera
     LIGADO --> DESLIGADO : carro desligado
 
     state LIGADO {
@@ -90,7 +90,7 @@ stateDiagram-v2
                 state "Detecção desativada" as CAM_DESLIGADA
                 CAM_DESLIGADA : erro de configuração (ex. calibração pendente sem tela), não reinicia
                 [*] --> OBSERVANDO
-                OBSERVANDO --> OBSERVANDO : fadiga, distração ou sem rosto / registra com foto
+                OBSERVANDO --> OBSERVANDO : fadiga ou distração / registra com foto
                 OBSERVANDO --> CAM_PARADA : a câmera ou a detecção caiu
                 CAM_PARADA --> OBSERVANDO : reinicia sozinha (espera de 2 s, dobrando até 60 s)
                 OBSERVANDO --> CAM_DESLIGADA : configuração inválida
@@ -106,8 +106,8 @@ stateDiagram-v2
                 WIFI : telemetria e saúde por MQTT, eventos por MQTT e foto por HTTPS
                 [*] --> OFFLINE
                 OFFLINE --> G4 : sinal de celular
-                OFFLINE --> WIFI : Wi-Fi conhecido
-                G4 --> WIFI : Wi-Fi conhecido (tem preferência)
+                OFFLINE --> WIFI : Wi-Fi autorizado (VGUARD_WIFI)
+                G4 --> WIFI : rota do sistema passa ao Wi-Fi autorizado
                 WIFI --> G4 : Wi-Fi caiu
                 G4 --> OFFLINE : sinal caiu
                 WIFI --> OFFLINE : sem Wi-Fi e sem sinal

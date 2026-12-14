@@ -1,9 +1,9 @@
 \subsection{\textit{Firmware} do ESP32}
 \label{sec:firmware-esp32}
 
-O ESP32 consulta os parâmetros do veículo pelo protocolo OBD-II, lê o acelerômetro ADXL345 e encaminha os dados à Raspberry Pi e ao cartão microSD. O \textit{firmware} foi desenvolvido em C++ com o \textit{framework} Arduino. O arquivo \texttt{aquisicao.cpp} reúne as rotinas de leitura, enquanto \texttt{saida.cpp} trata da comunicação serial e da gravação local. Os pinos, os períodos e as prioridades das tarefas são definidos em \texttt{config.h}.
+O ESP32 consulta os parâmetros do veículo pelo protocolo OBD-II, lê o acelerômetro ADXL345 e encaminha os dados à Raspberry Pi e ao cartão microSD. O \textit{firmware} foi desenvolvido em C++ com o \textit{framework} Arduino, em duas versões que rodaram na mesma placa: a 0.11.0, organizada para o PlatformIO, e um \textit{sketch} da Arduino IDE com o mesmo núcleo. Nas duas, \texttt{aquisicao.cpp} reúne a tarefa de leitura, e os pinos, os períodos e as prioridades das tarefas são definidos em \texttt{config.h}. Na versão 0.11.0, \texttt{serial\_pi.cpp} trata da comunicação serial e \texttt{gravacao\_sd.cpp}, da gravação local; no \textit{sketch}, as duas ficam em \texttt{saida.cpp}. Os trechos de código desta seção são iguais nas duas versões. Para os ensaios sem o veículo, o projeto do PlatformIO tem a variante \texttt{esp32-sim}, que substitui o MCP2515 por uma ECU simulada no próprio ESP32, com uma viagem em laço de 0 a 80~km/h.
 
-As tarefas do \textit{firmware} são independentes (Figura~\ref{fig:diag-esp32}): uma falha do acelerômetro não interrompe a leitura do motor. O ESP32 não detecta a ausência da Raspberry Pi, cabendo a ela perceber a interrupção dos dados.
+O \textit{firmware} trata o OBD-II, o acelerômetro, o cartão e o envio à Raspberry Pi como partes independentes (Figura~\ref{fig:diag-esp32}): uma falha do acelerômetro não interrompe a leitura do motor. Ao ligar, o ESP32 aguarda a hora enviada pela Raspberry Pi e, sem ela, entra no modo autônomo após 120~s. O ESP32 não detecta a ausência da Raspberry Pi, cabendo a ela perceber a interrupção dos dados.
 
 \begin{figure}[H]
     \centering
@@ -15,7 +15,7 @@ As tarefas do \textit{firmware} são independentes (Figura~\ref{fig:diag-esp32})
 
 \subsubsection{Distribuição das tarefas entre os núcleos}
 
-O tempo necessário para escrever no cartão microSD varia ao longo da operação. Se a mesma tarefa lesse o acelerômetro e gravasse os dados, uma escrita demorada poderia atrasar a leitura seguinte. Para reduzir essa interferência, o sistema operacional de tempo real FreeRTOS distribui as cinco tarefas da aplicação entre os dois núcleos do ESP32 (Tabela~\ref{tab:fw-tarefas}).
+O tempo necessário para escrever no cartão microSD varia ao longo da operação. Se a mesma tarefa lesse o acelerômetro e gravasse os dados, uma escrita demorada poderia atrasar a leitura seguinte. Para reduzir essa interferência, o \textit{firmware} cria cinco tarefas do sistema operacional de tempo real FreeRTOS e fixa cada uma em um dos dois núcleos do ESP32 (Tabela~\ref{tab:fw-tarefas}). A aquisição fica sozinha no núcleo~1. Sem o cartão montado na inicialização, a tarefa de gravação não é criada.
 
 \begin{table}[H]
 \centering
@@ -36,7 +36,7 @@ Envio do estado & 0 & 1 & 1\,000~ms \\
 \fonte{Autoria própria.}
 \end{table}
 
-A função \texttt{xTaskCreatePinnedToCore} permite definir em qual núcleo a tarefa será executada \cite{esp-fw-rtos}. No Código~\ref{cod:fw-tarefa}, o último argumento associa a aquisição ao núcleo~1. A função \texttt{iniciar} interrompe a execução caso o FreeRTOS não consiga criar essa tarefa. Após a inicialização, a função \texttt{loop()} permanece suspensa.
+A função \texttt{xTaskCreatePinnedToCore} permite definir em qual núcleo a tarefa será executada \cite{esp-fw-rtos}. No Código~\ref{cod:fw-tarefa}, o último argumento associa a aquisição ao núcleo~1. Caso o FreeRTOS não consiga criar essa tarefa, a função \texttt{iniciar} chama \texttt{abort()}, que reinicia o ESP32. Após a inicialização, a função \texttt{loop()} permanece suspensa.
 
 \begin{codigo}[H]
 \caption{Criação da tarefa de aquisição em \texttt{aquisicao.cpp}.}
@@ -55,7 +55,7 @@ void iniciar() {
 \fonte{Autoria própria.}
 \end{codigo}
 
-A Figura~\ref{fig:fw-nucleos} mostra como as leituras chegam aos dois destinos. A tarefa de aquisição prepara as mensagens e as coloca em áreas de memória temporária (\textit{buffers}). Um mecanismo de exclusão mútua (\textit{mutex}) coordena o acesso ao emissor compartilhado pelas tarefas. A transmissão e a gravação consomem os dados separadamente. Se uma das saídas permanecer ocupada até esgotar o espaço disponível em seu \textit{buffer}, pode haver descarte de registros.
+A Figura~\ref{fig:fw-nucleos} mostra como as mensagens (Tabela~\ref{tab:fw-mensagens}) chegam aos dois destinos. As tarefas montam as mensagens (as leituras, o estado e os avisos) por um emissor comum, protegido por um mecanismo de exclusão mútua (\textit{mutex}). O emissor copia cada mensagem inteira para duas áreas de memória temporária (\textit{buffers}), uma da serial e outra do cartão. O horário recebido da Raspberry Pi vai apenas ao cartão. A recepção também atualiza o relógio e a taxa de consulta OBD-II que a aquisição usa. A transmissão e a gravação consomem os dados separadamente. Se uma das saídas permanecer ocupada até esgotar o espaço disponível em seu \textit{buffer}, pode haver descarte de registros. As mensagens descartadas da serial são contadas na mensagem de estado, e as do cartão, em um aviso.
 
 \input{figuras/diagramas/esp32-nucleos}
 
@@ -70,7 +70,6 @@ O ESP32 se comunica com o controlador CAN MCP2515 pela interface SPI \cite{mcp-f
 \begin{verbatim}
 constexpr int aquisicao_nucleo = 1;
 constexpr int saida_nucleo = 0;
-constexpr int sd_nucleo = saida_nucleo;
 
 constexpr unsigned aquisicao_prioridade = 5;
 constexpr uint32_t aquisicao_periodo_ms = 10;
@@ -78,11 +77,11 @@ constexpr uint32_t aquisicao_periodo_ms = 10;
 \fonte{Autoria própria.}
 \end{codigo}
 
-Em operação, a tarefa usa \texttt{vTaskDelayUntil} para programar o início dos ciclos a cada 10~ms. Esse intervalo corresponde à frequência nominal de amostragem de 100~Hz do acelerômetro. Após a filtragem, o programa disponibiliza as acelerações dos três eixos a 50~Hz. A atualização de cada parâmetro OBD-II depende da sequência de consultas e do tempo de resposta da unidade de controle eletrônico do motor (ECU, \textit{Electronic Control Unit}).
+Em operação, a tarefa usa \texttt{vTaskDelayUntil} para programar o início dos ciclos a cada 10~ms. Esse intervalo corresponde à frequência nominal de amostragem de 100~Hz do acelerômetro. Após a filtragem, o programa disponibiliza as acelerações dos três eixos a 50~Hz. A atualização de cada parâmetro OBD-II depende da sequência de consultas e do tempo de resposta da unidade de controle eletrônico do motor (ECU, \textit{Electronic Control Unit}). O ESP32 faz até 12,5 consultas por segundo no total, uma de cada vez e em rodízio entre os parâmetros, de modo que cada um é atualizado cerca de 1,6 vez por segundo. A Raspberry Pi pode alterar essa taxa pela mensagem \texttt{\$C}.
 
 \subsubsection{Solicitação e interpretação dos dados OBD-II}
 
-Na leitura OBD-II (Figura~\ref{fig:diag-obd}), o ESP32 apenas consulta o veículo, sem enviar comandos, e obtém oito parâmetros: rotação, velocidade, temperatura do motor, carga, pressão de admissão, temperatura do ar, posição do acelerador e tensão. Em caso de erro na rede, a consulta é suspensa e o módulo volta a apenas escutar o barramento.
+Na leitura OBD-II (Figura~\ref{fig:diag-obd}), o ESP32 apenas consulta o veículo, sem enviar comandos, e obtém até oito parâmetros, conforme o veículo os suporte: rotação, velocidade, temperatura do líquido de arrefecimento, carga, pressão de admissão, temperatura do ar, posição da borboleta e tensão do módulo de controle. O módulo CAN só é iniciado ao fim da espera pela hora, no modo de apenas escuta, e as consultas começam quando há tráfego no barramento. Após três consultas seguidas sem resposta, em caso de erro na rede ou quando não resta parâmetro a consultar, a leitura entra em pausa e o módulo volta a apenas escutar o barramento. Uma nova tentativa ocorre 15~s depois, se houver tráfego. Um parâmetro que falha três vezes deixa de ser consultado até a tentativa seguinte.
 
 \begin{figure}[H]
     \centering
@@ -92,7 +91,7 @@ Na leitura OBD-II (Figura~\ref{fig:diag-obd}), o ESP32 apenas consulta o veícul
     \fonte{Autoria própria.}
 \end{figure}
 
-O serviço 01 do protocolo OBD-II permite consultar os dados atuais do veículo \cite{sae-fw-j1979}. Cada grandeza possui um identificador de parâmetro (PID, \textit{Parameter Identifier}). A Tabela~\ref{tab:fw-pids} apresenta os parâmetros selecionados pelo projeto. Na inicialização da comunicação, o ESP32 consulta os mapas de parâmetros suportados pela ECU para determinar quais deles pode solicitar.
+O serviço 01 do protocolo OBD-II permite consultar os dados atuais do veículo \cite{sae-fw-j1979}. Cada grandeza possui um identificador de parâmetro (PID, \textit{Parameter Identifier}). A Tabela~\ref{tab:fw-pids} apresenta os parâmetros selecionados pelo projeto. Antes das leituras, e a cada nova tentativa, o ESP32 consulta os mapas de parâmetros suportados pela ECU (PIDs 00, 20 e 40) para determinar quais deles pode solicitar.
 
 \begin{table}[H]
 \centering
@@ -116,10 +115,10 @@ PID (hexadecimal) & Parâmetro & Unidade \\
 \fonte{Autoria própria.}
 \end{table}
 
-No Código~\ref{cod:fw-pedido}, o primeiro \textit{byte} indica que a requisição contém dois \textit{bytes} de informação, o serviço e o PID. Os cinco restantes completam o quadro com zeros. A primeira consulta, com PID zero, utiliza o identificador funcional \texttt{0x7DF}. As seguintes são dirigidas à ECU do motor pelo identificador \texttt{0x7E0}.
+No Código~\ref{cod:fw-pedido}, o primeiro \textit{byte} indica que a requisição contém dois \textit{bytes} de informação, o serviço e o PID. Os cinco restantes completam o quadro com zeros. A consulta do primeiro mapa (PID 00) utiliza o identificador funcional \texttt{0x7DF}, dirigido a todas as unidades. As demais são dirigidas à ECU do motor pelo identificador \texttt{0x7E0}.
 
 \begin{codigo}[H]
-\caption{Montagem e envio da requisição em \texttt{src/nucleo/obd.cpp}.}
+\caption{Montagem e envio da requisição em \texttt{lib/nucleo/obd.cpp} (0.11.0) ou \texttt{src/nucleo/obd.cpp} (\textit{sketch}).}
 \label{cod:fw-pedido}
 \small
 \begin{verbatim}
@@ -138,7 +137,7 @@ void Maquina::pedir(uint8_t pid, uint32_t agora,
 \fonte{Autoria própria.}
 \end{codigo}
 
-O programa registra o PID pendente e o instante de envio para identificar a resposta e controlar o tempo de espera. Enquanto aguarda a ECU, a tarefa continua a ler o acelerômetro. A cada ciclo, o ESP32 consulta o MCP2515 e encaminha os quadros disponíveis à máquina de estados OBD-II (Código~\ref{cod:fw-rx}). O limite de quadros por ciclo restringe o tempo dedicado à recepção antes de prosseguir para a leitura do sensor.
+O programa registra o PID pendente e o instante de envio para identificar a resposta e controlar o tempo de espera. Enquanto aguarda a ECU, a tarefa continua a ler o acelerômetro. A cada ciclo, o ESP32 consulta o MCP2515 e encaminha os quadros disponíveis à máquina de estados OBD-II (Código~\ref{cod:fw-rx}). O limite de 24 quadros por ciclo restringe o tempo dedicado à recepção antes de prosseguir para a leitura do sensor.
 
 \begin{codigo}[H]
 \caption{Recepção dos quadros CAN em \texttt{aquisicao.cpp}.}
@@ -178,17 +177,44 @@ Na resposta, \texttt{0x41} indica a resposta positiva ao serviço 01 e \texttt{0
 n = \frac{256A+B}{4} = \frac{256\cdot 13+176}{4} = 876~\mathrm{rpm}.
 \end{equation}
 
-Em \texttt{src/nucleo/obd.h}, a variável \texttt{ab} contém o valor $256A+B$. Para o PID de rotação, a instrução \verb|case 0x0C: v = ab / 4.0f; break;| aplica o fator de conversão. O resultado segue para a transmissão serial e o registro local.
+Em \texttt{obd.h} (na pasta \texttt{lib/nucleo/} da versão 0.11.0 e \texttt{src/nucleo/} do \textit{sketch}), a variável \texttt{ab} contém o valor $256A+B$. Para o PID de rotação (\texttt{case 0x0C}), a instrução \texttt{v = ab / 4.0f;} aplica o fator de conversão. O resultado segue para a transmissão serial e o registro local.
 
 \subsubsection{Comunicação serial com a Raspberry Pi}
 
-A comunicação serial via USB opera a \(115\,200\) baud. Uma tarefa recebe os comandos da Raspberry Pi e outra transmite as mensagens do ESP32. A cada segundo, uma terceira tarefa prepara as informações de estado do dispositivo. O Código~\ref{cod:fw-serial} mostra como a tarefa de transmissão retira os dados do \textit{buffer} de saída.
+A comunicação serial via USB opera a \(115\,200\) baud. Uma tarefa recebe os comandos da Raspberry Pi e outra transmite as mensagens do ESP32. A cada segundo, uma terceira tarefa prepara as informações de estado do dispositivo.
+
+As mensagens são linhas de texto no formato \texttt{\$<tipo>,<campos>*<hh>}, em que \texttt{hh} é a soma de verificação (XOR) dos caracteres entre \texttt{\$} e \texttt{*}, como no padrão NMEA. Cada linha do ESP32 traz um número de sequência e o instante de envio, que permitem à Raspberry Pi detectar perdas. A Tabela~\ref{tab:fw-mensagens} resume os tipos de mensagem.
+
+\begin{table}[H]
+\centering
+\caption{Mensagens da comunicação serial entre o ESP32 e a Raspberry Pi.}
+\label{tab:fw-mensagens}
+\small
+\begin{tabular}{cl>{\raggedright\arraybackslash}p{9.5cm}}
+\hline
+Tipo & Sentido & Conteúdo e frequência \\
+\hline
+\texttt{\$B} & ESP32 \(\rightarrow\) Pi & Versão do \textit{firmware} e motivo do reinício; uma vez, ao ligar \\
+\texttt{\$S} & ESP32 \(\rightarrow\) Pi & Estado (espera ou ativo), OBD-II, acelerômetro, cartão, espaço livre, taxa de consulta e mensagens descartadas; uma vez por segundo \\
+\texttt{\$A} & ESP32 \(\rightarrow\) Pi & Acelerações nos três eixos, em m/s\(^2\); 50 vezes por segundo \\
+\texttt{\$O} & ESP32 \(\rightarrow\) Pi & Nome e valor de um parâmetro OBD-II; a cada resposta da ECU \\
+\texttt{\$P} & ESP32 \(\rightarrow\) Pi & Mapas de PIDs suportados; ao fim de cada descoberta \\
+\texttt{\$L} & ESP32 \(\rightarrow\) Pi & Aviso ou erro, com texto curto; quando ocorre \\
+\texttt{\$H} & Pi \(\rightarrow\) ESP32 & Hora Unix em milissegundos; quando o relógio da Raspberry Pi está sincronizado e, depois, a cada 60~s \\
+\texttt{\$C} & Pi \(\rightarrow\) ESP32 & Taxa de consulta OBD-II, de 1 a 20 por segundo; quando a taxa em uso difere da configurada \\
+\hline
+\end{tabular}
+\fonte{Autoria própria.}
+\end{table}
+
+O Código~\ref{cod:fw-serial} mostra como a tarefa de transmissão retira os dados do \textit{buffer} de saída.
 
 \begin{codigo}[H]
-\caption{Transmissão dos dados em \texttt{saida.cpp}.}
+\caption{Transmissão dos dados em \texttt{serial\_pi.cpp} (0.11.0) ou \texttt{saida.cpp} (\textit{sketch}).}
 \label{cod:fw-serial}
 \small
 \begin{verbatim}
+uint8_t bloco[128];
 for (;;) {
   const size_t quantidade =
       xStreamBufferReceive(saida, bloco, sizeof(bloco),
@@ -199,16 +225,16 @@ for (;;) {
 \fonte{Autoria própria.}
 \end{codigo}
 
-Quando o \textit{buffer} está vazio, a tarefa permanece bloqueada em \texttt{xStreamBufferReceive} e o núcleo pode executar outras tarefas. Assim que há dados disponíveis, a função retorna a quantidade de \textit{bytes} copiados para \texttt{bloco}. A chamada a \texttt{Serial.write} transmite essa quantidade. A Seção~\ref{sec:integracao} detalha como a Raspberry Pi verifica a sequência e a integridade das mensagens e ajusta a taxa de consulta OBD-II.
+Enquanto o \textit{buffer} estiver vazio, a chamada \texttt{xStreamBufferReceive} mantém a tarefa bloqueada, e o núcleo pode executar outras tarefas. Quando há dados, ela copia até 128 \textit{bytes} para \texttt{bloco} e retorna a quantidade copiada, que \texttt{Serial.write} transmite. A Seção~\ref{sec:integracao} descreve como a Raspberry Pi valida as mensagens e ajusta a taxa de consulta OBD-II.
 
 \subsubsection{Armazenamento local e operação autônoma}
 
-O MCP2515 e o cartão microSD utilizam barramentos SPI distintos, respectivamente VSPI e HSPI. Dessa forma, a consulta ao controlador CAN e a escrita no cartão utilizam interfaces independentes. A cada segundo, a tarefa de gravação processa os registros acumulados e escreve os dados pendentes em arquivo CSV. Um mesmo ciclo de gravação pode reunir várias amostras do acelerômetro e respostas OBD-II.
+O MCP2515 e o cartão microSD utilizam barramentos SPI distintos, respectivamente VSPI e HSPI. Dessa forma, uma gravação demorada no cartão, que pode levar de 10 a 200~ms, não impede a leitura do controlador CAN, que armazena apenas dois quadros recebidos. A cada segundo, a tarefa de gravação retira as mensagens acumuladas, grava-as em arquivo CSV e confirma a escrita no cartão. Cada linha do arquivo é a mensagem serial sem o \texttt{\$} e sem a soma de verificação, e o cartão também guarda as mensagens \texttt{\$H} recebidas. Com a hora da Raspberry Pi, há um arquivo por hora, com nome no formato \texttt{AAAAMMDD-HH.csv}, na hora UTC. Um mesmo ciclo de gravação pode reunir várias amostras do acelerômetro e respostas OBD-II.
 
 Na inicialização, o ESP32 aguarda uma mensagem de horário válida (\texttt{\$H}) da Raspberry Pi. Ao recebê-la, inicia a aquisição com a referência de tempo fornecida. Caso a mensagem não chegue em 120~s, contados a partir da inicialização, a tarefa de recepção ativa o modo autônomo (Código~\ref{cod:fw-hora}). O prazo é definido em \texttt{config.h} pela constante \texttt{espera\_hora\_ms}, com valor de \(120\,000\)~ms.
 
 \begin{codigo}[H]
-\caption{Ativação do modo autônomo em \texttt{saida.cpp}.}
+\caption{Ativação do modo autônomo em \texttt{serial\_pi.cpp} (0.11.0) ou \texttt{saida.cpp} (\textit{sketch}).}
 \label{cod:fw-hora}
 \small
 \begin{verbatim}
@@ -221,4 +247,4 @@ if (relogio.ativar_autonomo(agora, config::espera_hora_ms)) {
 \fonte{Autoria própria.}
 \end{codigo}
 
-Nesse modo, o campo \texttt{t} das mensagens e dos registros indica o tempo em milissegundos desde a inicialização. A aquisição começa ao fim da espera, sem recuperar leituras anteriores. O cartão recebe um arquivo por sessão, com nomes como \texttt{SEM00001.csv}. Se a Raspberry Pi enviar a hora posteriormente, o ESP32 passa a usar o tempo Unix e abre o arquivo correspondente ao horário UTC, sem reiniciar o dispositivo. O arquivo anterior conserva as marcas de tempo relativas.
+Nesse modo, o campo \texttt{t} das mensagens e dos registros indica o tempo em milissegundos desde a inicialização. A aquisição começa ao fim da espera, sem recuperar leituras anteriores. Cada inicialização nesse modo cria um arquivo novo no cartão, com nomes como \texttt{SEM00001.csv}, que não muda a cada hora. Se a Raspberry Pi enviar a hora posteriormente, o ESP32 passa a usar o tempo Unix e abre o arquivo correspondente ao horário UTC, sem reiniciar o dispositivo. O arquivo anterior conserva as marcas de tempo relativas.

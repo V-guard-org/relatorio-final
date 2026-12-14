@@ -3,7 +3,7 @@
 
 Desenvolvido na disciplina de Oficinas de Integração 2, o V-GUARD é um protótipo veicular que associa sinais de fadiga e distração do motorista a dados como velocidade, posição e aceleração do veículo. Quando o sistema detecta um desses sinais, registra a ocorrência para consulta posterior em um painel \textit{web}.
 
-A Raspberry Pi analisa as imagens da câmera e organiza os registros, enquanto o ESP32 coleta as medições do acelerômetro e consulta os parâmetros disponíveis na interface OBD-II. As duas placas ficam em caixas separadas e se comunicam por USB. Durante interrupções de rede, o protótipo continua registrando os eventos no cartão de memória e os envia ao servidor quando a conexão é restabelecida.
+A Raspberry Pi analisa as imagens da câmera e organiza os registros, enquanto o ESP32 coleta as medições do acelerômetro e consulta os parâmetros disponíveis na interface OBD-II. As duas placas ficam em caixas separadas e se comunicam por USB. Durante interrupções de rede, o protótipo continua registrando os eventos no cartão de memória da Raspberry Pi e os envia ao servidor quando a conexão é restabelecida.
 
 \subsection{Objetivos}
 \label{sec:objetivos}
@@ -16,27 +16,27 @@ Desenvolver um protótipo de equipamento para veículos capaz de identificar, po
 
 \begin{itemize}
     \item[OE1:] Coletar continuamente informações do veículo, como localização, velocidade, rotação do motor e acelerações do veículo, sem que a falta de algum desses dados interrompa o funcionamento do sistema.
-    \item[OE2:] Identificar, a partir das imagens da câmera, situações em que o motorista boceja de forma prolongada, desvia a cabeça da via por tempo prolongado ou deixa de aparecer na imagem.
+    \item[OE2:] Identificar, a partir das imagens da câmera, situações em que o motorista boceja de forma prolongada ou desvia a cabeça da via por tempo prolongado.
     \item[OE3:] Registrar cada ocorrência com data, horário, informações do veículo e uma fotografia capturada no momento da detecção.
     \item[OE4:] Armazenar os registros localmente para manter a operação durante interrupções de rede e reduzir o risco de perda ou corrupção dos dados em cortes de energia.
-    \item[OE5:] Enviar os registros a um servidor sempre que houver conexão disponível, pela rede Wi-Fi ou pela rede de celular.
+    \item[OE5:] Enviar os registros a um servidor sempre que houver conexão disponível, pela rede de celular 4G ou por uma rede Wi-Fi autorizada.
     \item[OE6:] Disponibilizar um painel na internet para a consulta das ocorrências, das fotografias e do trajeto percorrido pelo veículo em um mapa.
 \end{itemize}
 
-A Figura~\ref{fig:overview} resume o funcionamento pretendido do V-GUARD: as fontes de dados do veículo e do motorista, o registro de cada evento no cartão de memória e o envio ao painel de informações.
+A Figura~\ref{fig:overview}, elaborada no plano de projeto, resume o funcionamento pretendido do V-GUARD: as fontes de dados do veículo e do motorista, o registro de cada evento no cartão de memória e o envio ao servidor, que o exibe no painel de informações. No protótipo, a posição vem do receptor GNSS integrado ao modem 4G, o cartão de memória é o da Raspberry Pi e cada evento leva os dados do veículo dos dez segundos anteriores e posteriores à detecção.
 
 \begin{figure}[H]
     \centering
-    \caption{Visão geral do V-GUARD.}
+    \caption{Visão geral do V-GUARD, conforme o plano de projeto.}
     \label{fig:overview}
     \includegraphics[width=\textwidth]{figuras/overview.png}
-    \fonte{Elaborada pelos autores; fotografias da análise facial de \citeonline{safarov2023}, sob licença CC BY 4.0 ({\normalfont\url{https://creativecommons.org/licenses/by/4.0/}}).}
+    \fonte{Elaborada pelos autores no plano de projeto; fotografias da análise facial recortadas e adaptadas da Figura~5 de \citeonline{safarov2023}, sob licença CC BY 4.0 ({\normalfont\url{https://creativecommons.org/licenses/by/4.0/}}).}
 \end{figure}
 
 \subsection{Requisitos e escopo}
 \label{sec:requisitos}
 
-Os requisitos do V-GUARD foram definidos no plano de projeto: 32 requisitos funcionais (RF) formam a versão mínima do produto, outros cinco (RF33 a RF37) são extensões opcionais, e 28 requisitos não funcionais (RNF) tratam de confiabilidade, segurança e operação. O Quadro~\ref{qua:requisitos} resume os principais, com a redação ajustada às mudanças feitas ao longo do projeto, discutidas na Seção~\ref{sec:conclusoes}. A última coluna indica o objetivo específico (Seção~\ref{sec:objetivos}) associado a cada requisito. O RNF10 delimita o escopo da comunicação com o veículo, restringindo as transmissões no barramento CAN a requisições de diagnóstico.
+Os requisitos do V-GUARD foram definidos no plano de projeto da equipe, na versão de 23/09/2026: 32 requisitos funcionais (RF) formam a versão mínima do produto, outros cinco (RF33 a RF37) são extensões opcionais, e 28 requisitos não funcionais (RNF) tratam de confiabilidade, segurança e operação. O Quadro~\ref{qua:requisitos} resume os principais, com a redação ajustada às mudanças feitas ao longo do projeto, discutidas na Seção~\ref{sec:conclusoes}. A última coluna indica o objetivo específico (Seção~\ref{sec:objetivos}) associado a cada requisito. O RNF10 delimita o escopo da comunicação com o veículo, restringindo as transmissões no barramento CAN a requisições de diagnóstico. Os requisitos do núcleo que mudaram ou não foram cumpridos no protótipo, como a seleção automática do enlace com preferência pelo Wi-Fi (RF30), o intervalo configurável da telemetria (RF29) e a proteção da alimentação (RNF09), constam do Quadro~\ref{qua:modificacoes}, na Seção~\ref{sec:conclusoes}.
 
 \begin{quadro}[H]
 \centering
@@ -61,11 +61,11 @@ RF14 & Gravar localmente a telemetria e os eventos antes de qualquer tentativa d
 \hline
 RF17 & Associar ao evento as medições disponíveis do veículo, como velocidade, rotação do motor, posição e aceleração, registradas nos dez segundos anteriores e nos dez segundos posteriores à detecção. & OE3 \\
 \hline
-RF22 & Considerar um dado sincronizado somente após a confirmação do servidor. & OE5 \\
+RF22 & Considerar um evento sincronizado somente após a confirmação do servidor. & OE5 \\
 \hline
 RF26--RF27 & Exibir em um painel os eventos, as fotografias e a trajetória do veículo em um mapa. & OE6 \\
 \hline
-RF28--RF30 & Enviar os dados ao servidor pelo enlace disponível, rede Wi-Fi autorizada ou rede celular 4G. & OE5 \\
+RF19, RF28 & Enviar ao servidor a telemetria e os eventos pelo enlace disponível: a rede celular 4G ou uma rede Wi-Fi autorizada. & OE5 \\
 \hline
 RNF01 & Continuar a aquisição, a detecção e o registro sem conexão com a internet. & OE4 \\
 \hline
@@ -88,7 +88,7 @@ Dentro do escopo, o V-GUARD:
     \item lê os dados do veículo pela tomada OBD-II, como velocidade e rotação do motor;
     \item registra a posição, a trajetória e a movimentação do veículo pelo GNSS e pelo acelerômetro;
     \item gera eventos com data, horário, dados do veículo e fotografia, preservando os segundos anteriores e posteriores à detecção;
-    \item continua gravando a telemetria e os eventos no cartão de memória durante interrupções de rede. Os eventos pendentes são enviados ao servidor quando a conexão é restabelecida.
+    \item continua gravando a telemetria e os eventos no cartão de memória da Raspberry Pi durante interrupções de rede e envia os eventos pendentes ao servidor quando a conexão é restabelecida;
     \item disponibiliza um painel \textit{web} para consultar os eventos, as fotografias e a trajetória do veículo.
 \end{itemize}
 

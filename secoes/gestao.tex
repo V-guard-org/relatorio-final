@@ -12,7 +12,7 @@ Cada integrante ficou responsável por uma frente principal (Quadro~\ref{qua:fre
 \caption{Frente principal de cada integrante.}
 \label{qua:frentes}
 \small
-\begin{tabular}{|l|L{.6\linewidth}|}
+\begin{tabular}{|l|L{.55\linewidth}|}
 \hline
 \textbf{Integrante} & \textbf{Frente principal} \\
 \hline
@@ -34,7 +34,7 @@ O cronograma prevê 717~h de trabalho, que chegam a 932,1~h com a margem de 30\%
 
 \subsection{Custos}
 
-A Tabela~\ref{tab:custos} compara a estimativa do plano de projeto, de R\$~1.343,97, com o valor efetivamente gasto, de R\$~397,01, segundo os comprovantes de compra. Os valores reais incluem frete e impostos. A maior parte da diferença vem dos itens que a equipe já possuía e que não foram comprados: a Raspberry Pi 4, o ESP32, o cartão microSD e o cartão SIM com plano de dados. As caixas foram impressas sem custo no Laboratório PROTO da UTFPR, e o receptor GNSS e as antenas vieram junto com o modem 4G. O pedido do modem foi feito por engano na versão A7670E, e o fornecedor, ao perceber o erro, enviou a versão A7670SA, compatível com as bandas da rede celular usadas no Brasil. Alguns módulos foram comprados em kits com unidades de reserva: três módulos CAN, dois conversores LM2596 e três leitores de microSD.
+A Tabela~\ref{tab:custos} compara a estimativa do plano de projeto, de R\$~1.343,97, com o valor efetivamente gasto, de R\$~397,01, segundo os comprovantes de compra. Os valores reais incluem frete e impostos. A maior parte da diferença vem dos itens que a equipe já possuía e que não foram comprados: a Raspberry Pi 4, o ESP32, o cartão microSD e o cartão SIM com plano de dados. As caixas foram impressas em 3D sem custo, a do ESP32 no Laboratório PROTO da UTFPR, e o receptor GNSS e as antenas vieram junto com o modem 4G. O pedido do modem foi feito por engano na versão A7670E, e o fornecedor, ao perceber o erro, enviou a versão A7670SA, compatível com as bandas da rede celular usadas no Brasil. Alguns módulos foram comprados em kits com unidades de reserva: três módulos CAN e três leitores de microSD. Os dois conversores LM2596 foram comprados para a alimentação, mas não entraram no protótipo final, no qual o carregador USB alimenta a Raspberry Pi diretamente.
 
 
 \begin{table}[H]
@@ -50,7 +50,7 @@ Raspberry Pi 4 & 665,00 & -- \\
 ESP32 & 25,00 & -- \\
 Câmera OV5647 com iluminação infravermelha & 40,00 & 69,67 \\
 Receptor GNSS (integrado ao modem 4G) & 30,00 & -- \\
-IMU (acelerômetro ADXL345) & 10,00 & 43,08 \\
+Acelerômetro ADXL345 (no plano, IMU de 6 eixos) & 10,00 & 43,08 \\
 Módulo CAN MCP2515 com TJA1050 (kit com 3) & 10,00 & 40,32 \\
 Modem 4G A7670SA com antenas LTE e GNSS & 161,20 & 139,60 \\
 Antena celular (incluída no modem) & 20,00 & -- \\

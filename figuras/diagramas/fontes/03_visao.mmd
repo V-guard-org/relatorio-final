@@ -56,6 +56,7 @@ stateDiagram-v2
 
     state MONITORANDO {
         state "Rosto fora da imagem" as SEM_ROSTO
+        SEM_ROSTO : indicado na tela, sem registrar evento (zera a contagem da boca e da cabeça)
         state "Observando o rosto" as OBSERVANDO
         state primeiro <<choice>>
         [*] --> primeiro : primeiro quadro
@@ -63,16 +64,6 @@ stateDiagram-v2
         primeiro --> OBSERVANDO : com rosto
         SEM_ROSTO --> OBSERVANDO : rosto encontrado
         OBSERVANDO --> SEM_ROSTO : rosto sumiu da imagem
-
-        state SEM_ROSTO {
-            state "Contando o tempo" as CONTA_SEM_ROSTO
-            CONTA_SEM_ROSTO : só zera depois de 1 s com o rosto
-            state "Sem rosto" as SEM_ROSTO_EVT
-            SEM_ROSTO_EVT : avisa o gerenciador de eventos, a cada minuto inteiro
-            [*] --> CONTA_SEM_ROSTO
-            CONTA_SEM_ROSTO --> SEM_ROSTO_EVT : 60 s sem rosto
-            SEM_ROSTO_EVT --> CONTA_SEM_ROSTO : segue contando
-        }
 
         state OBSERVANDO {
             state "Boca" as BOCA

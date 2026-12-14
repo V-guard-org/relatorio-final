@@ -2,11 +2,11 @@
 
 Para verificar a comunicação com o servidor, a Raspberry Pi fez duas requisições ao endpoint de disponibilidade do \textit{backend}. Ambas retornaram HTTP 200. A equipe também acessou o painel por HTTPS.
 
-Nas sete sessões resumidas na Tabela~\ref{tab:sessoes}, o servidor registrou 314 eventos, dos quais 313 tinham fotografia, e 8.930 amostras de telemetria publicadas a intervalos de um segundo. Os 314 registros tinham identificadores distintos.
+Nas sete sessões resumidas na Tabela~\ref{tab:sessoes}, o servidor registrou 314 eventos, dos quais 313 tinham fotografia, e 8.930 amostras de telemetria, publicadas uma por segundo enquanto havia conexão. Os 314 registros tinham identificadores distintos. A duração de cada sessão vai do primeiro ao último registro recebido, evento ou telemetria, e inclui os intervalos sem conexão.
 
-Nas três primeiras sessões, o ESP32 consultou um simulador da unidade de controle do motor (ECU, \textit{Engine Control Unit}), que fornecia valores OBD-II fixos. Em 27/11 e 07/12, a equipe coletou leituras OBD-II de um carro emprestado, diferente do Voyage citado na Seção~\ref{sec:conclusoes}. Na primeira sessão, a ignição estava ligada e o motor estava desligado. Na segunda, o carro estava em movimento.
+Nas três primeiras sessões, com o protótipo na bancada, o ESP32 executou o \textit{firmware} \texttt{esp32-sim}, que simula as leituras OBD-II de uma viagem em laço, com velocidades de 0 a 80~km/h. Em 27/11 e 07/12, as leituras OBD-II vieram de um carro de passeio. Em 27/11, o carro estava com a ignição ligada e o motor desligado; em 07/12, estava em movimento.
 
-Em 11/12 e 12/12, a equipe instalou o protótipo no carro e usou o \textit{firmware} que simula leituras OBD-II de um trajeto com velocidades de 0 a 80~km/h. Nos primeiros minutos de 11/12, o servidor recebeu telemetria sem as leituras OBD-II.
+Em 11/12 e 12/12, a equipe instalou o protótipo no carro com o \textit{firmware} de simulação (\texttt{esp32-sim}) no ESP32. Nos primeiros minutos de 11/12, o servidor recebeu telemetria sem as leituras OBD-II.
 
 \begin{table}[H]
     \centering
@@ -18,13 +18,13 @@ Em 11/12 e 12/12, a equipe instalou o protótipo no carro e usou o \textit{firmw
         \hline
         Data & Fonte do OBD-II & Período & Duração (min) & Distração & Fadiga & \shortstack{Amostras de\\telemetria} \\
         \hline
-        10--11/11 & ECU simulada & Noite & 58 & 8 & 3 & 1.504 \\
-        11/11 & ECU simulada & Dia & 16 & 33 & 0 & 949 \\
-        11/11 & ECU simulada & Dia & 8 & 21 & 0 & 477 \\
+        10--11/11 & OBD-II simulado & Noite & 58 & 8 & 3 & 1.504 \\
+        11/11 & OBD-II simulado & Dia & 16 & 33 & 0 & 949 \\
+        11/11 & OBD-II simulado & Dia & 8 & 21 & 0 & 477 \\
         27/11 & Carro, motor desligado & Noite & 4 & 9 & 0 & 201 \\
         07/12 & Carro em movimento & Noite & 18 & 31 & 4 & 786 \\
-        11/12 & Carro, ECU simulada & Dia & 105 & 129 & 5 & 3.618 \\
-        12/12 & Carro, ECU simulada & Dia & 53 & 53 & 18 & 1.395 \\
+        11/12 & Carro, OBD-II simulado & Dia & 105 & 129 & 5 & 3.618 \\
+        12/12 & Carro, OBD-II simulado & Dia & 53 & 53 & 18 & 1.395 \\
         \hline
         Total & & & 262 & 284 & 30 & 8.930 \\
         \hline
@@ -44,9 +44,9 @@ O último evento de 11/12, registrado às 18:36, também permaneceu no cartão. 
 \subsection{Ensaio de envio após reconexão}
 \label{sec:ensaio-reconexao}
 
-O atraso foi medido entre o horário de ocorrência registrado pelo dispositivo e o recebimento do evento pelo servidor. Esse intervalo inclui a espera de dez segundos prevista para completar a janela de telemetria durante a operação contínua (Seção~\ref{sec:software-pi}). As Figuras~\ref{fig:atraso-parado} e~\ref{fig:atraso-movimento} mostram os atrasos nas sessões com dados OBD-II reais, com o carro parado na garagem e em movimento, respectivamente. Os gráficos omitem os dois eventos que permaneceram no cartão por vários dias, descritos a seguir.
+O atraso foi medido entre o horário de ocorrência registrado pelo dispositivo e o recebimento do evento pelo servidor. Esse intervalo inclui a espera de 12~s prevista na operação contínua: os dez segundos da janela de telemetria posterior ao evento e dois segundos de margem para a gravação do último registro (Seção~\ref{sec:software-pi}). As Figuras~\ref{fig:atraso-parado} e~\ref{fig:atraso-movimento} mostram os atrasos nas sessões com dados OBD-II reais, com o carro parado na garagem e em movimento, respectivamente. Os gráficos omitem os dois eventos que permaneceram no cartão por vários dias, descritos a seguir.
 
-A mediana do atraso foi de 12,2~s nas duas sessões com dados OBD-II reais e de 12,3~s na sessão de 12/12, com dados OBD-II simulados. Com o carro parado, 7 dos 8 eventos exibidos ficaram abaixo de 15~s. Em movimento, 27 dos 34 eventos exibidos ficaram abaixo desse limite.
+A mediana do atraso foi de 12,2~s nas duas sessões com dados OBD-II reais e de 12,3~s na sessão de 12/12, com dados OBD-II simulados. Com o carro parado, 7 dos 8 eventos exibidos ficaram abaixo de 15~s. Em movimento, 27 dos 34 eventos exibidos ficaram abaixo desse limite. Nas duas sessões, o primeiro evento ocorreu antes de a conexão se estabelecer, o que explica os primeiros pontos dos gráficos.
 
 \begin{figure}[H]
     \centering
@@ -66,20 +66,19 @@ A mediana do atraso foi de 12,2~s nas duas sessões com dados OBD-II reais e de 
 
 Em 07/12, durante a operação sem conexão, a Raspberry Pi registrou um evento cerca de quatro minutos antes de obter conexão, o primeiro ponto da Figura~\ref{fig:atraso-movimento}. Ao conectar, enviou esse evento e um evento de 27/11 que havia ficado no cartão por dez dias, na ordem em que ocorreram. Os dois chegaram com fotografia e foram registrados com identificadores distintos. O dispositivo não reenviou as publicações periódicas de telemetria do intervalo sem conexão, conforme a política descrita na Seção~\ref{sec:software-pi}. O último evento de 07/12 também ficou no cartão, porque o protótipo foi desligado antes de enviá-lo, e só chegou ao servidor em 11/12.
 
-% TODO: confirmar com o Thiago a causa (commit f4fe94d do integracao: o modem reiniciava e a Pi acusava sub-tensão).
-Na sessão de 11/12, o modem 4G reiniciava a cada poucos segundos. A mediana do atraso foi de cerca de 52~min e 11 dos 134 eventos chegaram em até 15~s. O servidor registrou 134 eventos com identificadores distintos, dos quais 23 chegaram mais de uma hora após a ocorrência. Um evento foi recebido sem fotografia.
+Na sessão de 11/12, o modem 4G reiniciava a cada poucos segundos, e a Raspberry Pi indicava subtensão. Os eventos ficaram no cartão até haver conexão. A mediana do atraso foi de cerca de 52~min e 11 dos 134 eventos chegaram em até 15~s. O servidor registrou 134 eventos com identificadores distintos, dos quais 23 chegaram mais de uma hora após a ocorrência. Um evento foi recebido sem fotografia.
 
 \subsection{Ensaio em veículo}
 \label{sec:ensaio-veiculo}
 
-Na sessão de 07/12, o protótipo foi instalado no carro emprestado e operou durante cerca de 18~min. A Figura~\ref{fig:ensaio-real} mostra a velocidade e a rotação registradas, com os eventos marcados. Nesse intervalo, o V-GUARD gerou 31 eventos de distração e 4 de fadiga, todos recebidos pelo servidor com fotografia, um deles apenas em 11/12. A rotação variou entre a marcha lenta, cerca de 980~rpm, e 3.341~rpm, e as leituras OBD-II foram contínuas durante o ensaio. No Voyage, a comunicação foi intermitente (Seção~\ref{sec:conclusoes}).
+Na sessão de 07/12, o protótipo foi instalado no carro e operou durante cerca de 18~min, dos quais os 4 primeiros sem conexão. A Figura~\ref{fig:ensaio-real} mostra a velocidade e a rotação dos 13~min com telemetria no servidor, com os eventos marcados. Na sessão, o V-GUARD gerou 31 eventos de distração e 4 de fadiga, todos recebidos pelo servidor com fotografia, um deles apenas em 11/12. A rotação variou entre a marcha lenta, cerca de 980~rpm, e 3.341~rpm, e ficou em zero por cerca de 90~s com o motor parado. As leituras OBD-II chegaram a cada segundo durante todo o ensaio. Em um dos carros usados nos testes, a comunicação com a porta de diagnóstico foi intermitente (Seção~\ref{sec:conclusoes}).
 
 \begin{figure}[H]
     \centering
-    \caption{Velocidade e rotação no ensaio em veículo.}
+    \caption{Velocidade e rotação no ensaio em veículo (07/12), a partir da primeira telemetria recebida.}
     \label{fig:ensaio-real}
     \includegraphics[width=.9\linewidth]{figuras/ensaios/ensaio_real_0712.png}
     \fonte{Autoria própria.}
 \end{figure}
 
-As duas fontes de velocidade indicaram os mesmos trechos de deslocamento. Nas amostras em que ambas registraram velocidades acima de 3~km/h, a velocidade medida pelo GPS foi, em média, 6~km/h superior à do OBD-II. A comparação automática entre as duas fontes, prevista no RF33, ficou para trabalhos futuros.
+O GPS acompanhou os trechos de deslocamento, mas com picos: indicou até 31~km/h com o carro parado e 54~km/h quando o OBD-II indicava 12~km/h. Nas 63 amostras em que as duas fontes registraram velocidades acima de 3~km/h, a velocidade do GPS foi, em média, 6~km/h superior à do OBD-II, com mediana de 3~km/h. A comparação automática entre as duas fontes, prevista no RF33, ficou para trabalhos futuros.
