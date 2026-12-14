@@ -1,0 +1,68 @@
+---
+title: Dados do motor (OBD-II) no ESP32
+config:
+  state:
+    wrappingWidth: 600
+    nodeSpacing: 25
+    rankSpacing: 30
+  flowchart:
+    curve: linear
+    wrappingWidth: 600
+  look: neo
+  theme: base
+  themeVariables:
+    fontFamily: "Segoe UI"
+    fontSize: 14px
+    primaryColor: "#E9C46A"
+    stateBkg: "#E9C46A"
+    primaryBorderColor: "#264653"
+    primaryTextColor: "#1F1F1F"
+    stateLabelColor: "#1F1F1F"
+    textColor: "#4D4D4D"
+    titleColor: "#1F1F1F"
+    lineColor: "#264653"
+    transitionColor: "#264653"
+    transitionLabelColor: "#4D4D4D"
+    edgeLabelBackground: "#FFFFFF"
+    compositeBackground: "#FFFFFF"
+    compositeTitleBackground: "#2A9D8F"
+    compositeBorder: "#264653"
+    altBackground: "#FFFFFF"
+    mainBkg: "#9FD4CD"
+    useGradient: false
+    specialStateColor: "#E76F51"
+    innerEndBackground: "#E76F51"
+    noteBkgColor: "#FFFFFF"
+    noteBorderColor: "#F4A261"
+    noteTextColor: "#4D4D4D"
+---
+stateDiagram-v2
+    state "Aguardando a hora" as AGUARDA
+    AGUARDA : não fala com o carro nem com o módulo CAN
+    state "Módulo CAN respondendo" as CAN_OK
+    state "Falha do módulo CAN" as FALHA_CAN
+    FALHA_CAN : fica assim até religar
+    [*] --> AGUARDA
+    AGUARDA --> CAN_OK : a Raspberry Pi mandou a hora
+    AGUARDA --> CAN_OK : 120 s sem a hora (modo autônomo)
+    AGUARDA --> FALHA_CAN : o módulo CAN não liga
+    CAN_OK --> FALHA_CAN : o módulo CAN não volta a só ouvir
+
+    state CAN_OK {
+        state "Escutando" as ESCUTANDO
+        ESCUTANDO : só ouve, até ver movimento na rede do carro
+        state "Descobrindo" as DESCOBRINDO
+        DESCOBRINDO : pergunta ao carro quais dados ele tem
+        state "Lendo" as LENDO
+        LENDO : pergunta em rodízio os 8 dados que o carro tem
+        LENDO : 12,5 perguntas por segundo no total (~1,6 por dado)
+        state "Em pausa" as PAUSA
+        PAUSA : "carro sem resposta" (rede com movimento) ou "escutando" (rede em silêncio)
+        [*] --> ESCUTANDO
+        ESCUTANDO --> DESCOBRINDO : viu movimento na rede
+        DESCOBRINDO --> LENDO : o carro respondeu ao primeiro mapa
+        DESCOBRINDO --> PAUSA : primeiro mapa sem resposta (1,2 s) ou recusado, ou erro na rede
+        LENDO --> LENDO : um dado falhou 3 vezes / deixa de ser perguntado
+        LENDO --> PAUSA : 3 perguntas seguidas sem resposta (1,2 s cada), erro na rede ou nenhum dado sobrando
+        PAUSA --> DESCOBRINDO : 15 s depois, com movimento na rede
+    }

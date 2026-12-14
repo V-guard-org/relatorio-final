@@ -6,33 +6,51 @@
 \begin{tikzpicture}[font=\sffamily\small,
  caixa/.style={draw=black!70,rounded corners=2pt,fill=white,align=center,
  minimum width=3.25cm,minimum height=0.95cm},
- fluxo/.style={->,>=stealth,thick}]
-\filldraw[fill=blue!5,draw=blue!45!black,rounded corners] (-1.9,0.85) rectangle (5.9,-1.15);
-\node[font=\sffamily\bfseries] at (0,-0.15) {Núcleo 1};
-\node[caixa] (aq) at (4,-0.15) {Aquisição\\10 ms};
-\node[caixa] (can) at (2,2) {MCP2515 (CAN)};
-\node[caixa] (imu) at (6,2) {ADXL345};
+ fluxo/.style={->,>=stealth,thick},
+ rotulo/.style={font=\sffamily\footnotesize,align=center}]
+% Núcleo 1: só a aquisição.
+\filldraw[fill=blue!5,draw=blue!45!black,rounded corners] (-1.9,0.85) rectangle (8.1,-1.15);
+\node[font=\sffamily\bfseries] at (-0.6,0.45) {Núcleo 1};
+\node[caixa] (aq) at (6,-0.15) {Aquisição\\10 ms};
+\node[caixa] (can) at (3.9,2) {MCP2515 (CAN)};
+\node[caixa] (imu) at (8.1,2) {ADXL345};
 \draw[fluxo,<->] (can.south) -- (aq.north west);
 \draw[fluxo] (imu.south) -- (aq.north east);
-\filldraw[fill=black!5,draw=black!45,rounded corners] (-1.9,-3.6) rectangle (13.9,-5.9);
-\node[font=\sffamily\bfseries] at (6,-3.98) {Núcleo 0};
-\node[caixa] (rx) at (0,-5) {Recepção serial\\10 ms};
-\node[caixa] (tx) at (4,-5) {Transmissão serial\\sob demanda};
-\node[caixa] (sd) at (8,-5) {Gravação no cartão\\1 s};
-\node[caixa] (st) at (12,-5) {Estado\\1 s};
-\node[caixa] (buf) at (4,-2.35) {\textit{Buffer} serial};
-\node[caixa] (fila) at (8,-2.35) {\textit{Buffer} do cartão};
-\node[caixa] (pi) at (2,-7.35) {Raspberry Pi 4};
-\node[caixa] (cartao) at (8,-7.35) {microSD};
-\draw[fluxo] (aq) -- (buf);
-\draw[fluxo] (aq) -| (fila);
+% Escrita comum: toda linha passa pelo Emissor, com o mutex, e vai aos dois buffers.
+\node[caixa] (em) at (6,-2.2) {Emissor\\(\textit{mutex})};
+\node[caixa] (buf) at (3.75,-3.9) {\textit{Buffer} serial\\(2\,048 bytes)};
+\node[caixa] (fila) at (8.25,-3.9) {\textit{Buffer} do cartão\\(16\,384 bytes)};
+% Núcleo 0: recepção, transmissão, gravação e estado.
+\filldraw[fill=black!5,draw=black!45,rounded corners] (-1.9,-4.75) rectangle (14.6,-7.1);
+\node[font=\sffamily\bfseries] at (6,-5.25) {Núcleo 0};
+\node[caixa] (rx) at (0,-6.2) {Recepção serial\\10 ms};
+\node[caixa] (tx) at (3.75,-6.2) {Transmissão serial\\sob demanda};
+\node[caixa] (sd) at (8.25,-6.2) {Gravação no cartão\\1 s};
+\node[caixa] (st) at (12.5,-6.2) {Estado\\1 s};
+\node[caixa,minimum width=5.4cm] (pi) at (1.875,-8.4) {Raspberry Pi 4};
+\node[caixa] (cartao) at (8.25,-8.4) {microSD};
+% Pontos de chegada e de saída deslocados.
+\path ([xshift=-8mm]rx.north) coordinate (rxH);
+\path ([yshift=2mm]em.east) coordinate (emS);
+\path ([yshift=-2mm]em.east) coordinate (emL);
+\path ([xshift=-12mm]em.south) coordinate (emA);
+\path ([xshift=12mm]em.south) coordinate (emC);
+% Quem escreve: todos pelo Emissor.
+\draw[fluxo] (aq.south) -- node[rotulo,right,pos=0.7]{\texttt{\$A}, \texttt{\$O}, \texttt{\$P}, \texttt{\$L}} (em.north);
+\draw[fluxo] (rx.north) |- node[rotulo,above,pos=0.75]{\texttt{\$H} e \texttt{\$L}} (em.west);
+\draw[fluxo] (st.north) |- node[rotulo,above,pos=0.75]{\texttt{\$S}} (emS);
+\draw[fluxo] (sd.east) -- ++(0.45,0) |- node[rotulo,right,pos=0.25]{\texttt{\$L}: linhas\\perdidas} (emL);
+% Hora e taxa: lidas pela aquisição a cada ciclo.
+\draw[fluxo] (rxH) |- node[rotulo,above,pos=0.75]{Hora (\texttt{\$H}) e taxa (\texttt{\$C})} (aq.west);
+% Do Emissor aos dois buffers. O $H recebido vai só ao cartão.
+\draw[fluxo] (emA) -- node[rotulo,left]{linhas} (emA |- buf.north);
+\draw[fluxo] (emC) -- node[rotulo,right]{linhas e \texttt{\$H}} (emC |- fila.north);
+% Quem consome.
 \draw[fluxo] (buf) -- (tx);
 \draw[fluxo] (fila) -- (sd);
-\draw[fluxo] (tx.south) |- (pi.east);
-\draw[fluxo] (pi.west) -| (rx.south);
-\draw[fluxo] (rx.north) -- node[right,font=\sffamily\footnotesize,align=left]{Hora e taxa\\de consulta} (0,-1.15);
 \draw[fluxo] (sd) -- (cartao);
-\draw[fluxo] (st.north) -- (12,-3.18) -| (5.25,-2.825);
+\draw[fluxo] (tx.south) -- (tx.south |- pi.north);
+\draw[fluxo] (pi.north -| rx.south) -- (rx.south);
 \end{tikzpicture}%
 }
 \fonte{Autoria própria.}

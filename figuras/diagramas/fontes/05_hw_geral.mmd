@@ -1,0 +1,96 @@
+---
+title: Diagrama de blocos do hardware do V-GUARD
+config:
+  state:
+    wrappingWidth: 600
+    nodeSpacing: 25
+    rankSpacing: 30
+  flowchart:
+    curve: step
+    wrappingWidth: 600
+  look: neo
+  theme: base
+  themeVariables:
+    fontFamily: "Segoe UI"
+    fontSize: 14px
+    primaryColor: "#E9C46A"
+    stateBkg: "#E9C46A"
+    primaryBorderColor: "#264653"
+    primaryTextColor: "#1F1F1F"
+    stateLabelColor: "#1F1F1F"
+    textColor: "#4D4D4D"
+    titleColor: "#1F1F1F"
+    lineColor: "#264653"
+    transitionColor: "#264653"
+    transitionLabelColor: "#4D4D4D"
+    edgeLabelBackground: "#FFFFFF"
+    compositeBackground: "#FFFFFF"
+    compositeTitleBackground: "#2A9D8F"
+    compositeBorder: "#264653"
+    altBackground: "#FFFFFF"
+    mainBkg: "#9FD4CD"
+    useGradient: false
+    specialStateColor: "#E76F51"
+    innerEndBackground: "#E76F51"
+    noteBkgColor: "#FFFFFF"
+    noteBorderColor: "#F4A261"
+    noteTextColor: "#4D4D4D"
+---
+stateDiagram-v2
+    direction TB
+    state "No carro" as CARRO
+    state CARRO {
+        state "12 V do carro" as V12
+        V12 : tomada do acendedor (desliga junto com a chave)
+        state "Carregador USB veicular" as ALIM
+        ALIM : 12 V para 5 V, encaixado na tomada do acendedor
+        state "Tomada OBD-II" as OBD
+        OBD : rede CAN do carro, 500 kbit/s
+    }
+
+    state "Caixa da Raspberry Pi" as CAIXA_PI
+    state CAIXA_PI {
+        state "Raspberry Pi 4" as PI
+        PI : visão, eventos e envio, com Wi-Fi integrado
+        state "Cartão microSD 128 GB da Pi" as SD
+        SD : banco de dados e fotos (slot interno da Pi)
+    }
+
+    state "Caixa do ESP32" as CAIXA_ESP
+    state CAIXA_ESP {
+        state "ESP32" as ESP
+        ESP : aquisição dos dados do carro
+        state "Cartão microSD do ESP32" as SD_ESP
+        SD_ESP : grava os dados do carro
+        state "Acelerômetro de 3 eixos (ADXL345)" as IMU
+        IMU : aceleração e dinâmica veicular
+        state "Módulo CAN (MCP2515 + TJA1050)" as CANT
+        CANT : controlador SPI com transceptor para a rede CAN
+    }
+
+    state "Modem e antenas" as MODEM
+    state MODEM {
+        state "Módulo 4G e GPS A7670SA" as LTE
+        LTE : internet pela rede celular, com chip de dados, e posição pelo GPS
+        state "Antena GNSS" as ANT_GNSS
+        state "Antena 4G" as ANT_LTE
+    }
+
+    state "Fora das caixas" as FORA
+    state FORA {
+        state "Câmera" as CAM
+        CAM : OV5647 (CSI, com LEDs IR) ou webcam USB, voltada ao motorista
+    }
+
+    V12 --> ALIM : 12 V
+    ALIM --> PI : 5 V pelo USB-C
+    PI --> ESP : Cabo USB - serial nos dois sentidos (115 200 baud), 5 V e GND
+    CAM --> PI : OV5647 pelo cabo flat CSI ou webcam pelo cabo USB
+    PI --> LTE : Cabo USB (5 V e dados - rede 4G no usb0 e porta AT do GPS)
+    PI --> SD : Slot do cartão microSD
+    IMU --> ESP : I²C (GPIO21 SDA, GPIO22 SCL, endereço 0x53 - 3V3 no VCC e no CS, SDO e GND no GND)
+    ESP --> SD_ESP : SPI, 2º barramento (GPIO5 CS, GPIO23 MOSI, GPIO19 MISO, GPIO18 SCK - 3V3 e GND)
+    ESP --> CANT : SPI, 1º barramento, direto (GPIO15 CS, GPIO13 SI, GPIO12 SO, GPIO14 SCK - 5 V e GND)
+    CANT --> OBD : CAN-H no pino 6 e CAN-L no pino 14
+    ANT_GNSS --> LTE : GPS
+    ANT_LTE --> LTE : 4G

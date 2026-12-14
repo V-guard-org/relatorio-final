@@ -1,0 +1,77 @@
+---
+title: Registro e envio de um evento
+config:
+  state:
+    wrappingWidth: 600
+    nodeSpacing: 25
+    rankSpacing: 30
+  flowchart:
+    curve: step
+    wrappingWidth: 600
+  look: neo
+  theme: base
+  themeVariables:
+    fontFamily: "Segoe UI"
+    fontSize: 14px
+    primaryColor: "#E9C46A"
+    stateBkg: "#E9C46A"
+    primaryBorderColor: "#264653"
+    primaryTextColor: "#1F1F1F"
+    stateLabelColor: "#1F1F1F"
+    textColor: "#4D4D4D"
+    titleColor: "#1F1F1F"
+    lineColor: "#264653"
+    transitionColor: "#264653"
+    transitionLabelColor: "#4D4D4D"
+    edgeLabelBackground: "#FFFFFF"
+    compositeBackground: "#FFFFFF"
+    compositeTitleBackground: "#2A9D8F"
+    compositeBorder: "#264653"
+    altBackground: "#FFFFFF"
+    mainBkg: "#9FD4CD"
+    useGradient: false
+    specialStateColor: "#E76F51"
+    innerEndBackground: "#E76F51"
+    noteBkgColor: "#FFFFFF"
+    noteBorderColor: "#F4A261"
+    noteTextColor: "#4D4D4D"
+---
+stateDiagram-v2
+    state "Vida de um evento" as TUDO
+    state TUDO {
+        state "Descartado" as DESCARTADO
+        DESCARTADO : mesmo tipo há pouco tempo (5 s, ou 5 min no sem rosto)
+        DESCARTADO : ou sem rosto com o carro parado ou sem velocidade conhecida
+        state "Salvo no cartão da Raspberry Pi" as SALVO
+        SALVO : foto e dados do carro no instante do evento (leituras de até 3 s)
+        state "Esperando a janela" as JANELA
+        JANELA : espera a gravação da telemetria dos 10 s depois do evento
+        state "Esperando para enviar" as ESPERANDO
+        state "Publicando o evento" as PUBLICANDO
+        PUBLICANDO : MQTT com QoS 1, com a janela de 10 s antes a 10 s depois
+        PUBLICANDO : lida do banco, e espera a confirmação do broker
+        state "Enviando a foto" as FOTO
+        FOTO : HTTPS PUT, 2 s depois da publicação
+        state "Enviado" as ENVIADO
+        ENVIADO : o servidor confirmou a foto (HTTP 200)
+        state "Recusado" as RECUSADO
+        RECUSADO : não é mais enviado, mas fica guardado
+        RECUSADO : no cartão da Raspberry Pi
+        state "Apagado do cartão" as APAGADO
+        APAGADO : previsto (cartão acima de 80%), ainda não acionado no código
+
+        [*] --> DESCARTADO : fadiga, distração ou sem rosto, barrados pelos filtros
+        [*] --> SALVO : fadiga, distração ou sem rosto detectados
+        SALVO --> JANELA : na mesma hora
+        JANELA --> ESPERANDO : 12 s depois do evento
+        ESPERANDO --> PUBLICANDO : enlace autorizado (4G, ou Wi-Fi listado no VGUARD_WIFI) e MQTT conectado
+        ESPERANDO --> FOTO : as mesmas condições, com o evento já publicado (só falta a foto)
+        ESPERANDO --> RECUSADO : a foto sumiu<br/>do cartão
+        PUBLICANDO --> FOTO : broker confirmou
+        PUBLICANDO --> ESPERANDO : sem confirmação em 30 s, tenta de novo (de 60 s, dobrando até 10 min)
+        FOTO --> ENVIADO : HTTP 200
+        FOTO --> FOTO : evento ainda não registrado (409), nova tentativa em 30 s
+        FOTO --> ESPERANDO : espera crescente depois de 3 respostas 409 (o evento é publicado de novo) ou de erro de rede, 401 ou 5xx (só a foto vai de novo)
+        FOTO --> RECUSADO : não é JPEG ou foto grande demais (400 ou 413)
+        ENVIADO --> APAGADO : o cartão está ficando cheio
+    }
