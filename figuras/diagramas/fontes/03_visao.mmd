@@ -1,0 +1,101 @@
+---
+title: Monitoramento do motorista (câmera)
+config:
+  state:
+    wrappingWidth: 600
+    nodeSpacing: 25
+    rankSpacing: 30
+  flowchart:
+    curve: step
+    wrappingWidth: 600
+  look: neo
+  theme: base
+  themeVariables:
+    fontFamily: "Segoe UI"
+    fontSize: 14px
+    primaryColor: "#E9C46A"
+    stateBkg: "#E9C46A"
+    primaryBorderColor: "#264653"
+    primaryTextColor: "#1F1F1F"
+    stateLabelColor: "#1F1F1F"
+    textColor: "#4D4D4D"
+    titleColor: "#1F1F1F"
+    lineColor: "#264653"
+    transitionColor: "#264653"
+    transitionLabelColor: "#4D4D4D"
+    edgeLabelBackground: "#FFFFFF"
+    compositeBackground: "#FFFFFF"
+    compositeTitleBackground: "#2A9D8F"
+    compositeBorder: "#264653"
+    altBackground: "#FFFFFF"
+    mainBkg: "#9FD4CD"
+    useGradient: false
+    specialStateColor: "#E76F51"
+    innerEndBackground: "#E76F51"
+    noteBkgColor: "#FFFFFF"
+    noteBorderColor: "#F4A261"
+    noteTextColor: "#4D4D4D"
+---
+stateDiagram-v2
+    state "Calibrando" as CALIBRANDO
+    CALIBRANDO : postura olhando a estrada (3 s), depois os olhos (opcional, N pula), e recomeça se o rosto sumir
+    state "Conferindo" as CONFERINDO
+    CONFERINDO : pede olhar para o lado, bocejar e olhar para a frente, sem registrar evento (N pula a prova)
+    state "Detecção parada" as PARADA
+    PARADA : erro de configuração (também modelo ausente ou resolução diferente da do perfil), não reinicia
+    state "Monitorando" as MONITORANDO
+
+    [*] --> CALIBRANDO : calibração pedida (ou pendente), com tela
+    [*] --> PARADA : calibração pendente sem tela, ou perfil de outra câmera ou inválido
+    [*] --> MONITORANDO : perfil salvo para esta câmera, ou sem perfil (roda sem referência)
+    CALIBRANDO --> CONFERINDO : calibração concluída
+    CONFERINDO --> CALIBRANDO : C (calibrar de novo)
+    CONFERINDO --> MONITORANDO : conferência concluída (passando ou não)
+    MONITORANDO --> CALIBRANDO : C, com tela
+    MONITORANDO --> CONFERINDO : V, com tela
+
+    state MONITORANDO {
+        state "Rosto fora da imagem" as SEM_ROSTO
+        SEM_ROSTO : indicado na tela, sem registrar evento (zera a contagem da boca e da cabeça)
+        state "Observando o rosto" as OBSERVANDO
+        state primeiro <<choice>>
+        [*] --> primeiro : primeiro quadro
+        primeiro --> SEM_ROSTO : sem rosto
+        primeiro --> OBSERVANDO : com rosto
+        SEM_ROSTO --> OBSERVANDO : rosto encontrado
+        OBSERVANDO --> SEM_ROSTO : rosto sumiu da imagem
+
+        state OBSERVANDO {
+            state "Boca" as BOCA
+            state BOCA {
+                state "Boca fechada" as BOCA_OK
+                state "Bocejando" as BOCEJO
+                [*] --> BOCA_OK
+                BOCA_OK --> BOCEJO : abriu a boca (MAR > 0,60)
+                BOCEJO --> BOCA_OK : fechou a boca
+                state BOCEJO {
+                    state "Contando o tempo" as CONTA_SONO
+                    state "Sonolento" as SONO
+                    SONO : registra um evento de fadiga com foto
+                    [*] --> CONTA_SONO
+                    CONTA_SONO --> SONO : 1,5 s de bocejo
+                }
+            }
+            --
+            state "Cabeça" as CAB
+            state CAB {
+                state "Olhando para a frente" as FRENTE
+                state "Cabeça virada ou inclinada" as CABECA
+                [*] --> FRENTE
+                FRENTE --> CABECA : virou (25°) ou inclinou para cima ou para baixo (20°)
+                CABECA --> FRENTE : olhou para a frente
+                state CABECA {
+                    state "Contando o tempo" as CONTA_DISTRACAO
+                    state "Distraído" as DISTRAIDO
+                    DISTRAIDO : registra um evento de distração com foto (com fadiga, só quando ela acaba)
+                    [*] --> CONTA_DISTRACAO
+                    CONTA_DISTRACAO --> DISTRAIDO : 2 s, sem fadiga
+                }
+            }
+        }
+    }

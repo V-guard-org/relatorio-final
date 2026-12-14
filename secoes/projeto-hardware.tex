@@ -1,7 +1,7 @@
 \section{Projeto de \textit{hardware}}
 \label{sec:hardware}
 
-A Figura~\ref{fig:esquematico} apresenta as conexões de alimentação e de sinais do V-GUARD. O esquemático representa a configuração com a câmera OV5647 ligada pela interface CSI, usada nos primeiros ensaios. Na sessão de 12/12 e no vídeo final, a Raspberry Pi recebeu as imagens de uma \textit{webcam} USB.
+A Figura~\ref{fig:esquematico} apresenta as conexões de alimentação e de sinais do V-GUARD. O esquemático mostra as duas câmeras usadas nos ensaios, que são alternativas entre si: a OV5647, com iluminação infravermelha, ligada pela interface CSI, e uma \textit{webcam} USB, sem iluminação infravermelha, usada no vídeo final.
 
 \begin{figure}[H]
     \centering
@@ -11,21 +11,11 @@ A Figura~\ref{fig:esquematico} apresenta as conexões de alimentação e de sina
     \fonte{Autoria própria.}
 \end{figure}
 
-A alimentação vem da tomada de 12~V do veículo e passa por um fusível antes de se dividir em dois ramos. No primeiro, um carregador veicular USB fornece 5~V à Raspberry Pi~4, que alimenta o ESP32 pelo mesmo cabo USB usado para transmitir dados. No segundo, o conversor LM2596 alimenta o modem 4G. Um capacitor na saída do conversor foi incluído para ajudar a limitar quedas de tensão durante os picos de corrente do modem. A Raspberry Pi aciona o pino \texttt{PWRKEY} do modem por meio de um transistor.
+A alimentação vem da tomada de 12~V do veículo, que é desligada junto com a chave. Um carregador veicular USB, ligado a essa tomada, fornece 5~V à Raspberry Pi~4 pela entrada USB-C. A Raspberry Pi, por sua vez, alimenta o ESP32 e o modem 4G pelas portas USB, nos mesmos cabos usados para os dados. O modem não tem fonte própria nem comando de partida: ele liga junto com a Raspberry Pi.
 
-% Sem conversor de nível (confirmado pela equipe em 13/12):
-% Na caixa do ESP32, o módulo CAN e o cartão microSD usam barramentos SPI separados. Como o módulo CAN opera em 5~V, um conversor de nível adapta os sinais SPI entre o módulo e o ESP32, que opera em 3,3~V.
-% TODO: sem conversor, o MISO do MCP2515 (5 V) chega direto a um pino de 3,3 V do ESP32; avaliar se isso entra nas limitações.
-Na caixa do ESP32, o módulo CAN e o cartão microSD usam barramentos SPI separados. O módulo CAN recebe 5~V do pino VIN do ESP32, e os sinais SPI são ligados diretamente aos pinos do ESP32. O acelerômetro ADXL345 se comunica com o ESP32 por I\textsuperscript{2}C. O módulo CAN se conecta aos pinos 6 (CAN-H) e 14 (CAN-L) da tomada OBD-II e foi configurado para operar a 500~kbit/s.
-% A Figura~\ref{fig:diag-hw} detalha as ligações entre os módulos apresentados na Seção~\ref{sec:arquitetura}, com os pinos usados.
+Na caixa do ESP32, o módulo CAN, formado pelo controlador MCP2515 e pelo transceptor TJA1050, e o módulo microSD usam barramentos SPI separados. O módulo CAN ocupa os GPIO~14 (SCK), 12 (MISO), 13 (MOSI) e 15 (CS), a 10~MHz, e o microSD ocupa os GPIO~18 (SCK), 19 (MISO), 23 (MOSI) e 5 (CS), a 4~MHz. O módulo CAN recebe 5~V do pino VIN do ESP32, e os sinais SPI são ligados diretamente aos pinos do ESP32, sem conversor de nível. O GPIO~12 define a tensão da memória \textit{flash} na partida e precisa estar em nível baixo quando o ESP32 liga. Os GPIO~5 e 15 também participam da partida e precisam de nível alto, por isso o \textit{firmware} coloca os dois pinos CS em nível alto logo no início. O acelerômetro ADXL345 e o microSD são alimentados em 3,3~V. O ADXL345 se comunica com o ESP32 por I\textsuperscript{2}C a 400~kHz, nos GPIO~21 (SDA) e 22 (SCL), no endereço \texttt{0x53}. O módulo CAN se conecta aos pinos 6 (CAN-H) e 14 (CAN-L) da tomada OBD-II e opera a 500~kbit/s, com cristal de 8~MHz. O ESP32 se comunica com a Raspberry Pi a \(115\,200\)~baud, pela ponte USB-serial CP2102 da placa.
 
-% \begin{figure}[H]
-%     \centering
-%     \caption{Diagrama de ligações do \textit{hardware}.}
-%     \label{fig:diag-hw}
-%     \includegraphics[width=\linewidth,height=.6\textheight,keepaspectratio]{figuras/diagramas/05_hw_geral.png}
-%     \fonte{Autoria própria.}
-% \end{figure}
+Como não há conversor de nível, o sinal MISO do módulo CAN chega ao ESP32 com nível de 5~V, acima do especificado para as entradas do microcontrolador. A montagem funcionou nos ensaios, mas uma versão futura deve incluir um conversor de nível nessa linha.
 
 A Figura~\ref{fig:placa-universal} mostra a placa universal montada na caixa do ESP32.
 

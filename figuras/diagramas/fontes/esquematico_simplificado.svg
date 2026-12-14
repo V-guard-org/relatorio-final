@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Esquemático simplificado do V-GUARD (relatorio-final, fig:esquematico).
+  Refeito em 13/12/2026 a partir do PNG de 09/12 (commit ed4b621), com as decisões de 13/12:
+  modem pela USB da Pi (sem fusível, LM2596, capacitor nem PWRKEY), sem conversor de nível,
+  pinos da placa soldada (firmware_esp32 21-placa-soldada src/firmware/config.h e
+  soldado-rtos-arduino arduino/can_sd_adxl_serial_rtos/config.h), câmera OV5647 ou webcam USB.
+  Fonte: Segoe UI (no Linux, a Selawik, pelo fonts.conf da geração).
+  PNG: Chrome headless, 2080 x 930 (ver AtualizacoesDocumentacao/analises/esquematico_simplificado.md).
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="2080" height="930" viewBox="0 0 2080 930">
+  <style>
+    text { font-family: 'Segoe UI', Selawik, sans-serif; fill: #1f1f1f; }
+    .h1 { font-size: 24px; font-weight: 700; }
+    .sub { font-size: 13px; fill: #555; }
+    .t { font-size: 15px; font-weight: 700; }
+    .s { font-size: 11.5px; fill: #555; }
+    .p { font-size: 12px; }
+    .lbl { font-size: 11.5px; fill: #444; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .box { fill: #fff; stroke: #5a5a5a; stroke-width: 1.5; }
+    .port { fill: #fff; stroke: #444; stroke-width: 1.3; }
+    .w { fill: none; stroke-width: 2; }
+    .cabo { fill: none; stroke-width: 5; }
+    .v12 { stroke: #8e1b2b; } .v5 { stroke: #e5484d; } .v33 { stroke: #f08c00; }
+    .gnd { stroke: #333; } .i2c { stroke: #20a39e; } .spi { stroke: #2f6fdb; }
+    .usb { stroke: #6e4fb3; } .can { stroke: #8b6b5a; } .csi { stroke: #6b7280; }
+    .sym { fill: none; stroke: #333; stroke-width: 1.5; }
+    .dot { stroke: none; }
+  </style>
+  <defs>
+    <g id="terra"><path class="sym" d="M0,0 v8 M-10,8 h20 M-6.5,12 h13 M-3,16 h6"/></g>
+    <rect id="porta" class="port" x="-4" y="-4" width="8" height="8"/>
+  </defs>
+  <rect width="2080" height="930" fill="#fff"/>
+
+  <text class="h1" x="40" y="44">Esquemático simplificado do V-GUARD</text>
+  <text class="sub" x="40" y="68">As portas de cada módulo e as ligações entre eles. Pinos da placa soldada (firmware 0.11.0 e sketch da Arduino IDE).</text>
+
+  <!-- ===================== alimentação ===================== -->
+  <rect class="box" x="40" y="100" width="190" height="130" rx="6"/>
+  <text class="t" x="54" y="124">12 V DO CARRO</text>
+  <text class="s" x="54" y="143">acendedor (desliga</text>
+  <text class="s" x="54" y="160">junto com a chave)</text>
+  <text class="p end" x="222" y="188">+12 V</text>
+  <text class="p end" x="222" y="215">GND</text>
+
+  <rect class="box" x="380" y="100" width="200" height="130" rx="6"/>
+  <text class="t" x="394" y="124">CARREGADOR USB</text>
+  <text class="s" x="394" y="143">veicular 54 W, 12 V → 5 V</text>
+  <text class="p" x="390" y="188">IN · 12 V</text>
+  <text class="p" x="390" y="215">GND</text>
+  <text class="p end" x="570" y="188">USB-C · 5 V</text>
+
+  <path class="w v12" d="M230,184 H380"/>
+  <path class="w gnd" d="M230,211 H256"/><use href="#terra" x="256" y="211"/>
+  <path class="w gnd" d="M380,211 H360"/><use href="#terra" x="360" y="211"/>
+
+  <path class="cabo v5" d="M580,184 H720"/>
+  <text class="lbl mid" x="650" y="172">cabo USB-C</text>
+
+  <!-- ===================== modem ===================== -->
+  <rect class="box" x="380" y="330" width="200" height="150" rx="6"/>
+  <text class="t" x="394" y="354">MÓDULO 4G E GPS</text>
+  <text class="s" x="394" y="373">A7670SA, com chip de dados</text>
+  <text class="s" x="394" y="390">liga junto com a Pi</text>
+  <text class="p" x="390" y="424">ANT GNSS</text>
+  <text class="p" x="390" y="459">ANT 4G</text>
+  <text class="p end" x="570" y="444">USB</text>
+
+  <path class="sym" d="M308,350 H332 L320,370 Z"/>
+  <path class="w gnd" d="M320,370 V420 H380"/>
+  <text class="p end" x="300" y="364">antena GNSS</text>
+  <path class="sym" d="M258,392 H282 L270,412 Z"/>
+  <path class="w gnd" d="M270,412 V455 H380"/>
+  <text class="p end" x="250" y="406">antena 4G</text>
+
+  <path class="cabo usb" d="M580,440 H720"/>
+  <text class="lbl mid" x="650" y="428">cabo USB:</text>
+  <text class="lbl mid" x="650" y="462">dados e 5 V</text>
+
+  <!-- ===================== webcam ===================== -->
+  <rect class="box" x="380" y="580" width="200" height="110" rx="6"/>
+  <text class="t" x="394" y="604">WEBCAM USB</text>
+  <text class="s" x="394" y="623">alternativa à OV5647</text>
+  <text class="p end" x="570" y="664">USB</text>
+  <path class="cabo usb" d="M580,660 H720"/>
+  <text class="lbl mid" x="650" y="648">cabo USB</text>
+
+  <!-- ===================== Raspberry Pi ===================== -->
+  <rect class="box" x="720" y="100" width="280" height="640" rx="6"/>
+  <text class="p" x="730" y="188">USB-C · 5 V</text>
+  <text class="p" x="730" y="444">USB · modem</text>
+  <text class="p" x="730" y="664">USB · webcam</text>
+  <text class="p end" x="990" y="188">USB · ESP32</text>
+  <text class="p mid" x="860" y="728">CSI</text>
+  <text class="t mid" x="860" y="530">RASPBERRY PI 4</text>
+  <text class="s mid" x="860" y="550">visão, eventos e envio</text>
+  <text class="s mid" x="860" y="568">Wi-Fi integrado</text>
+  <text class="s mid" x="860" y="586">microSD 128 GB no slot interno</text>
+
+  <!-- ===================== câmera CSI ===================== -->
+  <path class="cabo csi" d="M860,740 V800"/>
+  <text class="lbl" x="872" y="774">cabo flat CSI</text>
+  <rect class="box" x="760" y="800" width="200" height="90" rx="6"/>
+  <text class="p mid" x="860" y="818">CSI</text>
+  <text class="t mid" x="860" y="846">CÂMERA OV5647</text>
+  <text class="s mid" x="860" y="864">LEDs IR · alternativa à webcam</text>
+
+  <!-- ===================== ESP32 ===================== -->
+  <path class="cabo usb" d="M1000,184 H1160"/>
+  <text class="lbl mid" x="1080" y="166">cabo USB:</text>
+  <text class="lbl mid" x="1080" y="208">dados, 5 V e GND</text>
+
+  <rect class="box" x="1160" y="100" width="260" height="600" rx="6"/>
+  <text class="p" x="1170" y="188">USB · CP2102</text>
+  <text class="t" x="1176" y="258">ESP32</text>
+  <text class="s" x="1176" y="278">aquisição dos</text>
+  <text class="s" x="1176" y="295">dados do carro</text>
+  <text class="s" x="1176" y="312">DevKit V1 com USB-C</text>
+
+  <text class="p end" x="1410" y="129">3V3</text>
+  <text class="p end" x="1410" y="169">GPIO21 · SDA</text>
+  <text class="p end" x="1410" y="204">GPIO22 · SCL</text>
+  <text class="p end" x="1410" y="239">GND</text>
+
+  <text class="p end" x="1410" y="314">GPIO15 · CS</text>
+  <text class="p end" x="1410" y="344">GPIO13 · MOSI</text>
+  <text class="p end" x="1410" y="374">GPIO12 · MISO</text>
+  <text class="p end" x="1410" y="404">GPIO14 · SCK</text>
+  <text class="p end" x="1410" y="434">VIN · 5 V</text>
+  <text class="p end" x="1410" y="464">GND</text>
+
+  <text class="p end" x="1410" y="534">GPIO5 · CS</text>
+  <text class="p end" x="1410" y="564">GPIO23 · MOSI</text>
+  <text class="p end" x="1410" y="594">GPIO19 · MISO</text>
+  <text class="p end" x="1410" y="624">GPIO18 · SCK</text>
+  <text class="p end" x="1410" y="654">3V3</text>
+  <text class="p end" x="1410" y="684">GND</text>
+
+  <!-- ===================== ADXL345 ===================== -->
+  <rect class="box" x="1560" y="100" width="240" height="175" rx="6"/>
+  <text class="p" x="1570" y="129">VCC</text>
+  <text class="p" x="1570" y="149">CS</text>
+  <text class="p" x="1570" y="169">SDA</text>
+  <text class="p" x="1570" y="204">SCL</text>
+  <text class="p" x="1570" y="239">GND</text>
+  <text class="p" x="1570" y="259">SDO</text>
+  <text class="t" x="1625" y="150">ADXL345</text>
+  <text class="s" x="1625" y="170">acelerômetro de 3 eixos</text>
+  <text class="s" x="1625" y="187">I²C a 400 kHz</text>
+  <text class="s" x="1625" y="204">CS no 3V3: modo I²C</text>
+  <text class="s" x="1625" y="221">SDO no GND: endereço 0x53</text>
+
+  <text class="lbl mid" x="1490" y="152">I²C</text>
+  <path class="w v33" d="M1420,125 H1560 M1525,125 V145 H1560"/>
+  <circle class="dot" cx="1525" cy="125" r="3.5" fill="#f08c00"/>
+  <path class="w i2c" d="M1420,165 H1560 M1420,200 H1560"/>
+  <path class="w gnd" d="M1420,235 H1560 M1525,235 V255 H1560"/>
+  <circle class="dot" cx="1525" cy="235" r="3.5" fill="#333"/>
+
+  <!-- ===================== módulo CAN ===================== -->
+  <text class="lbl mid" x="1490" y="294">SPI do módulo CAN</text>
+  <rect class="box" x="1560" y="290" width="240" height="190" rx="6"/>
+  <text class="p" x="1570" y="314">CS</text>
+  <text class="p" x="1570" y="344">SI</text>
+  <text class="p" x="1570" y="374">SO</text>
+  <text class="p" x="1570" y="404">SCK</text>
+  <text class="p" x="1570" y="434">VCC</text>
+  <text class="p" x="1570" y="464">GND</text>
+  <text class="t" x="1625" y="318">MÓDULO CAN</text>
+  <text class="s" x="1625" y="337">MCP2515 + TJA1050</text>
+  <text class="s" x="1625" y="354">cristal de 8 MHz</text>
+  <text class="s" x="1625" y="371">alimentado em 5 V</text>
+  <text class="p end" x="1790" y="364">CAN-H</text>
+  <text class="p end" x="1790" y="404">CAN-L</text>
+
+  <path class="w spi" d="M1420,310 H1560 M1420,340 H1560 M1420,370 H1560 M1420,400 H1560"/>
+  <path class="w v5" d="M1420,430 H1560"/>
+  <path class="w gnd" d="M1420,460 H1560"/>
+
+  <!-- ===================== OBD-II ===================== -->
+  <path class="w can" d="M1800,360 H1900 M1800,400 H1900"/>
+  <text class="lbl mid" x="1850" y="424">500 kbit/s</text>
+  <rect class="box" x="1900" y="300" width="160" height="170" rx="6"/>
+  <text class="t mid" x="1980" y="327">TOMADA OBD-II</text>
+  <text class="p" x="1910" y="364">6 · CAN-H</text>
+  <text class="p" x="1910" y="404">14 · CAN-L</text>
+  <text class="s mid" x="1980" y="440">pino 16 (+12 V):</text>
+  <text class="s mid" x="1980" y="456">sem uso</text>
+
+  <!-- ===================== microSD ===================== -->
+  <text class="lbl mid" x="1490" y="515">SPI do cartão</text>
+  <rect class="box" x="1560" y="505" width="240" height="195" rx="6"/>
+  <text class="p" x="1570" y="534">CS</text>
+  <text class="p" x="1570" y="564">MOSI</text>
+  <text class="p" x="1570" y="594">MISO</text>
+  <text class="p" x="1570" y="624">SCK</text>
+  <text class="p" x="1570" y="654">VCC</text>
+  <text class="p" x="1570" y="684">GND</text>
+  <text class="t" x="1625" y="555">MÓDULO MICROSD</text>
+  <text class="s" x="1625" y="574">cartão do ESP32</text>
+  <text class="s" x="1625" y="591">grava os dados do carro</text>
+  <text class="s" x="1625" y="608">alimentado em 3,3 V</text>
+
+  <path class="w spi" d="M1420,530 H1560 M1420,560 H1560 M1420,590 H1560 M1420,620 H1560"/>
+  <path class="w v33" d="M1420,650 H1560"/>
+  <path class="w gnd" d="M1420,680 H1560"/>
+
+  <!-- ===================== portas (por cima das linhas) ===================== -->
+  <g>
+    <use href="#porta" x="230" y="184"/><use href="#porta" x="230" y="211"/>
+    <use href="#porta" x="380" y="184"/><use href="#porta" x="380" y="211"/><use href="#porta" x="580" y="184"/>
+    <use href="#porta" x="380" y="420"/><use href="#porta" x="380" y="455"/><use href="#porta" x="580" y="440"/>
+    <use href="#porta" x="580" y="660"/>
+    <use href="#porta" x="720" y="184"/><use href="#porta" x="720" y="440"/><use href="#porta" x="720" y="660"/>
+    <use href="#porta" x="1000" y="184"/><use href="#porta" x="860" y="740"/><use href="#porta" x="860" y="800"/>
+    <use href="#porta" x="1160" y="184"/>
+    <use href="#porta" x="1420" y="125"/><use href="#porta" x="1420" y="165"/><use href="#porta" x="1420" y="200"/><use href="#porta" x="1420" y="235"/>
+    <use href="#porta" x="1420" y="310"/><use href="#porta" x="1420" y="340"/><use href="#porta" x="1420" y="370"/><use href="#porta" x="1420" y="400"/><use href="#porta" x="1420" y="430"/><use href="#porta" x="1420" y="460"/>
+    <use href="#porta" x="1420" y="530"/><use href="#porta" x="1420" y="560"/><use href="#porta" x="1420" y="590"/><use href="#porta" x="1420" y="620"/><use href="#porta" x="1420" y="650"/><use href="#porta" x="1420" y="680"/>
+    <use href="#porta" x="1560" y="125"/><use href="#porta" x="1560" y="145"/><use href="#porta" x="1560" y="165"/><use href="#porta" x="1560" y="200"/><use href="#porta" x="1560" y="235"/><use href="#porta" x="1560" y="255"/>
+    <use href="#porta" x="1560" y="310"/><use href="#porta" x="1560" y="340"/><use href="#porta" x="1560" y="370"/><use href="#porta" x="1560" y="400"/><use href="#porta" x="1560" y="430"/><use href="#porta" x="1560" y="460"/>
+    <use href="#porta" x="1560" y="530"/><use href="#porta" x="1560" y="560"/><use href="#porta" x="1560" y="590"/><use href="#porta" x="1560" y="620"/><use href="#porta" x="1560" y="650"/><use href="#porta" x="1560" y="680"/>
+    <use href="#porta" x="1800" y="360"/><use href="#porta" x="1800" y="400"/>
+    <use href="#porta" x="1900" y="360"/><use href="#porta" x="1900" y="400"/>
+  </g>
+
+  <!-- ===================== legenda ===================== -->
+  <text class="t" x="40" y="790">LEGENDA</text>
+  <g class="p">
+    <path class="w v12" d="M40,818 H75"/><text class="p" x="82" y="822">12 V</text>
+    <path class="w v5" d="M170,818 H205"/><text class="p" x="212" y="822">5 V</text>
+    <path class="w v33" d="M300,818 H335"/><text class="p" x="342" y="822">3,3 V</text>
+    <path class="w gnd" d="M430,818 H465"/><text class="p" x="472" y="822">GND</text>
+    <path class="w usb" d="M560,818 H595"/><text class="p" x="602" y="822">USB</text>
+    <path class="w i2c" d="M40,846 H75"/><text class="p" x="82" y="850">I²C</text>
+    <path class="w spi" d="M170,846 H205"/><text class="p" x="212" y="850">SPI</text>
+    <path class="w can" d="M300,846 H335"/><text class="p" x="342" y="850">CAN</text>
+    <path class="w csi" d="M430,846 H465"/><text class="p" x="472" y="850">CSI</text>
+    <use href="#porta" x="44" y="874"/><text class="p" x="56" y="878">porta do módulo</text>
+    <path class="cabo v5" d="M210,874 H245"/><text class="p" x="252" y="878">traço grosso: cabo</text>
+    <use href="#terra" x="420" y="866"/><text class="p" x="436" y="878">GND comum</text>
+  </g>
+
+  <!-- ===================== notas ===================== -->
+  <text class="t" x="1160" y="772">NOTAS</text>
+  <text class="p" x="1160" y="800">Todos os GND são o mesmo ponto (GND comum).</text>
+  <text class="p" x="1160" y="821">O cabo USB entre a Pi e o ESP32 leva os dados, o 5 V e o GND: sem fios de UART nessa linha.</text>
+  <text class="p" x="1160" y="842">O módulo 4G e GPS é alimentado pela USB da Pi, no mesmo cabo dos dados, e liga junto com ela. O GPS é o do próprio módulo.</text>
+  <text class="p" x="1160" y="863">O SPI vai direto do ESP32 ao módulo CAN, sem conversor de nível. O GPIO12 (MISO do CAN) precisa estar em nível baixo no boot.</text>
+  <text class="p" x="1160" y="884">Câmera: a OV5647 pelo CSI ou a webcam USB.</text>
+  <text class="p" x="1160" y="905">O microSD de 128 GB da Pi fica no slot interno e não aparece como ligação.</text>
+</svg>

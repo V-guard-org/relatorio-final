@@ -1,0 +1,82 @@
+---
+title: Diagrama de blocos da aquisição dos dados do carro (ESP32)
+config:
+  state:
+    wrappingWidth: 600
+    nodeSpacing: 25
+    rankSpacing: 45
+  flowchart:
+    curve: step
+    wrappingWidth: 600
+  look: neo
+  theme: base
+  themeVariables:
+    fontFamily: "Segoe UI"
+    fontSize: 14px
+    primaryColor: "#E9C46A"
+    stateBkg: "#E9C46A"
+    primaryBorderColor: "#264653"
+    primaryTextColor: "#1F1F1F"
+    stateLabelColor: "#1F1F1F"
+    textColor: "#4D4D4D"
+    titleColor: "#1F1F1F"
+    lineColor: "#264653"
+    transitionColor: "#264653"
+    transitionLabelColor: "#4D4D4D"
+    edgeLabelBackground: "#FFFFFF"
+    compositeBackground: "#FFFFFF"
+    compositeTitleBackground: "#2A9D8F"
+    compositeBorder: "#264653"
+    altBackground: "#FFFFFF"
+    mainBkg: "#9FD4CD"
+    useGradient: false
+    specialStateColor: "#E76F51"
+    innerEndBackground: "#E76F51"
+    noteBkgColor: "#FFFFFF"
+    noteBorderColor: "#F4A261"
+    noteTextColor: "#4D4D4D"
+---
+stateDiagram-v2
+    state "Acelerômetro de 3 eixos (ADXL345)" as IMU
+    IMU : acelerômetro I²C (ax, ay, az)
+    IMU : 3V3 (pino 30 do ESP32) no 3V3 e no CS, GND (pino 14) no GND e no SDO
+
+    state "ESP32" as ESP
+    state ESP {
+        state "I²C" as I2C
+        I2C : GPIO21 (SDA, pino 20) e GPIO22 (SCL, pino 17), 400 kHz, endereço 0x53
+        state "Processador com FreeRTOS" as CPU
+        CPU : lê o acelerômetro a 100 Hz, junta, grava no cartão e envia as leituras
+        state "Barramento SPI do CAN (VSPI)" as SPI
+        SPI : GPIO15 (CS), GPIO13 (MOSI/SI), GPIO12 (MISO/SO), GPIO14 (SCK), 10 MHz
+        state "Barramento SPI do cartão (HSPI)" as SPI_SD
+        SPI_SD : GPIO5 (CS), GPIO23 (MOSI), GPIO19 (MISO), GPIO18 (SCK), 4 MHz
+        state "Porta USB (ponte USB-serial CP2102)" as USB_ESP
+        USB_ESP : conector USB (dados seriais, 5 V e GND integrados)
+        I2C --> CPU
+        CPU --> SPI : perguntas OBD-II via MCP2515
+        SPI --> CPU : respostas CAN do veículo
+        CPU --> SPI_SD : grava as leituras
+        CPU --> USB_ESP : acelerômetro 50 vezes/s e OBD até 12,5 pedidos/s (115 200 baud)
+    }
+
+    state "Módulo CAN MCP2515" as CANT
+    CANT : controlador MCP2515 (cristal de 8 MHz) e transceptor TJA1050
+    CANT : VCC no 5V (VIN, pino 15 do ESP32) e GND no GND (pino 14)
+    state "Módulo microSD" as SD
+    SD : cartão com os dados do carro
+    SD : alimentado pelo 3V3 e GND do ESP32
+    state "Tomada OBD-II" as OBD
+    OBD : rede CAN do carro (500 kbit/s, pinos 6 e 14)
+    state "Raspberry Pi 4" as PI
+    PI : porta USB (/dev/serial/by-id/*CP2102*, passada em VGUARD_ESP32)
+
+    IMU --> I2C : SDA no GPIO21 e SCL no GPIO22
+    CANT --> SPI : SO para GPIO12
+    SPI --> CANT : CS, SI e SCK (ligação direta)
+    SPI_SD --> SD : CS, MOSI e SCK
+    SD --> SPI_SD : MISO
+    CANT --> OBD : CAN-H (borne H) no pino 6 e CAN-L (borne L) no pino 14
+    USB_ESP --> PI : Cabo USB (dados, alimentação 5 V e GND integrado - sem fusível e sem fios de UART nos pinos)
+    PI --> USB_ESP : Comandos e sincronismo via USB serial
+

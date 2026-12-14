@@ -1,0 +1,117 @@
+---
+title: Visão geral do V-GUARD
+config:
+  state:
+    wrappingWidth: 600
+    nodeSpacing: 25
+    rankSpacing: 30
+  flowchart:
+    curve: step
+    wrappingWidth: 600
+  look: neo
+  theme: base
+  themeVariables:
+    fontFamily: "Segoe UI"
+    fontSize: 14px
+    primaryColor: "#E9C46A"
+    stateBkg: "#E9C46A"
+    primaryBorderColor: "#264653"
+    primaryTextColor: "#1F1F1F"
+    stateLabelColor: "#1F1F1F"
+    textColor: "#4D4D4D"
+    titleColor: "#1F1F1F"
+    lineColor: "#264653"
+    transitionColor: "#264653"
+    transitionLabelColor: "#4D4D4D"
+    edgeLabelBackground: "#FFFFFF"
+    compositeBackground: "#FFFFFF"
+    compositeTitleBackground: "#2A9D8F"
+    compositeBorder: "#264653"
+    altBackground: "#FFFFFF"
+    mainBkg: "#9FD4CD"
+    useGradient: false
+    specialStateColor: "#E76F51"
+    innerEndBackground: "#E76F51"
+    noteBkgColor: "#FFFFFF"
+    noteBorderColor: "#F4A261"
+    noteTextColor: "#4D4D4D"
+---
+stateDiagram-v2
+    state "Desligado" as DESLIGADO
+    state "Ligado" as LIGADO
+
+    [*] --> DESLIGADO
+    DESLIGADO --> LIGADO : carro ligado e sistema iniciado por quem opera
+    LIGADO --> DESLIGADO : carro desligado
+
+    state LIGADO {
+        state "Iniciando" as INICIANDO
+        state INICIANDO {
+            direction LR
+            state "Cartão" as INI_CARTAO
+            state "ESP32" as INI_ESP32
+            state "GPS" as INI_GPS
+            state "Envio" as INI_ENVIO
+            state "Câmera" as INI_CAMERA
+            [*] --> INI_CARTAO
+            INI_CARTAO --> INI_ESP32
+            INI_ESP32 --> INI_GPS
+            INI_GPS --> INI_ENVIO
+            INI_ENVIO --> INI_CAMERA
+        }
+        state "Funcionando" as FUNCIONANDO
+        [*] --> INICIANDO : uma parte de cada vez
+        INICIANDO --> FUNCIONANDO : todas as partes iniciadas
+
+        state FUNCIONANDO {
+            state "Dados do carro" as CARRO
+            state CARRO {
+                state "Lendo os dados do carro" as LENDO
+                LENDO : velocidade, rotação e movimento
+                state "Sem dados do carro" as SEM_DADOS
+                [*] --> LENDO
+                LENDO --> SEM_DADOS : o carro parou de responder
+                SEM_DADOS --> LENDO : o carro voltou a responder
+            }
+            --
+            state "Posição (GPS)" as GPS
+            state GPS {
+                state "Sem posição" as SEM_POS
+                state "Com posição" as COM_POS
+                [*] --> SEM_POS
+                SEM_POS --> COM_POS : o GPS achou a posição
+                COM_POS --> SEM_POS : perdeu o sinal do GPS
+            }
+            --
+            state "Motorista" as MOTORISTA
+            state MOTORISTA {
+                state "Observando o motorista" as OBSERVANDO
+                state "Câmera ou detecção parada" as CAM_PARADA
+                state "Detecção desativada" as CAM_DESLIGADA
+                CAM_DESLIGADA : erro de configuração (ex. calibração pendente sem tela), não reinicia
+                [*] --> OBSERVANDO
+                OBSERVANDO --> OBSERVANDO : fadiga ou distração / registra com foto
+                OBSERVANDO --> CAM_PARADA : a câmera ou a detecção caiu
+                CAM_PARADA --> OBSERVANDO : reinicia sozinha (espera de 2 s, dobrando até 60 s)
+                OBSERVANDO --> CAM_DESLIGADA : configuração inválida
+            }
+            --
+            state "Envio dos dados" as ENVIO
+            state ENVIO {
+                state "Sem internet" as OFFLINE
+                OFFLINE : guarda os eventos com foto no cartão da Raspberry Pi, mas a telemetria desse período não vai ao servidor
+                state "Enviando pelo 4G" as G4
+                G4 : telemetria e saúde por MQTT, eventos por MQTT e foto por HTTPS
+                state "Enviando pelo Wi-Fi" as WIFI
+                WIFI : telemetria e saúde por MQTT, eventos por MQTT e foto por HTTPS
+                [*] --> OFFLINE
+                OFFLINE --> G4 : sinal de celular
+                OFFLINE --> WIFI : Wi-Fi autorizado (VGUARD_WIFI)
+                G4 --> WIFI : rota do sistema passa ao Wi-Fi autorizado
+                WIFI --> G4 : Wi-Fi caiu
+                G4 --> OFFLINE : sinal caiu
+                WIFI --> OFFLINE : sem Wi-Fi e sem sinal
+            }
+        }
+    }
+

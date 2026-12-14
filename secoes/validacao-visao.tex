@@ -1,14 +1,11 @@
 \subsection{Ensaios de visão computacional}
 \label{sec:validacao-visao}
 
-%%houve um erro da cam no carro específico de teste, o voyage: a comunicação é intermitente. Mas o projeto funcionou perfeitamente em outros carros.
+Antes dos ensaios no carro, a visão computacional foi conferida em bancada, na própria Raspberry Pi, com a ferramenta \texttt{tools/vision\_bench.py} do repositório \texttt{integracao}. A ferramenta mostra numa janela o que pedir à pessoa diante da câmera, primeiro um bocejo e depois o rosto virado, e confirma cada pedido pelo evento gravado. Em 09/11, com a \textit{webcam} USB, a visão processou 8.746 quadros em 600~s, com média de 14,3 quadros por segundo, e cada pedido gerou o evento esperado, sem eventos fora dos pedidos. Com o programa principal e o ESP32 em execução, a média ficou entre 13,5 e 13,7 quadros por segundo, acima do mínimo de 12 adotado como critério de aceitação. Em 23/10, a OV5647 processou 360 quadros a 14,1 quadros por segundo com iluminação ambiente e outros 360 a 13,9 quadros por segundo com iluminação infravermelha, e o MediaPipe localizou o rosto em todos eles. Esses ensaios envolveram uma única pessoa e poucas repetições, e por isso não estimam a taxa de acerto.
 
-% Descrever o procedimento: quem, onde, quantas repetições de cada roteiro.
+A Figura~\ref{fig:eventos-sessao} mostra os eventos recebidos pelo servidor em cada sessão da Tabela~\ref{tab:sessoes}. Nas sessões diurnas, o servidor registrou 259 eventos, sendo 236 de distração e 23 de fadiga. Nas noturnas, registrou 55 eventos, sendo 48 de distração e 7 de fadiga. Os três eventos de fadiga da sessão de 10--11/11 não vieram da visão computacional: a ferramenta de ensaio com o servidor os gerou, com uma fotografia fixa, para testar o envio.
 
-A Figura~\ref{fig:eventos-sessao} mostra os eventos recebidos pelo servidor em cada sessão da Tabela~\ref{tab:sessoes}. Nas sessões diurnas, o servidor registrou 259 eventos, sendo 236 de distração e 23 de fadiga. Nas noturnas, registrou 55 eventos, sendo 48 de distração e 7 de fadiga.
-
-Nas cinco primeiras sessões, a equipe usou a câmera OV5647 com iluminação infravermelha. Como o cabo plano não alcançava a posição prevista na caixa, a equipe ligou a câmera com fios expostos. Na sessão de 12/12, a equipe usou a \textit{webcam} USB da demonstração final (Seção~\ref{sec:conclusoes}).
-% TODO: confirmar qual câmera foi usada em 11/12.
+A equipe usou duas câmeras nos ensaios: a OV5647, com iluminação infravermelha e ligada pela interface CSI, e uma \textit{webcam} USB, sem iluminação infravermelha. O cabo plano da OV5647 se rompeu em 09/11, e o vídeo final usou a \textit{webcam} (Seção~\ref{sec:conclusoes}).
 
 \begin{figure}[H]
     \centering
@@ -22,7 +19,6 @@ As contagens mostram quantos eventos chegaram ao servidor em cada condição. Co
 
 % A Tabela~\ref{tab:deteccao-camera} compara a detecção facial com cada câmera, e a Tabela~\ref{tab:dia-noite} compara as condições de dia e de noite.
 
-%%TESTE-NOME COMMIT
 % TODO (ensaio não realizado): tabelas de taxa de acerto por câmera e de dia x noite (faltam as tentativas de cada roteiro) e gráficos de EAR/MAR e yaw/pitch ao longo de um ensaio (o servidor não guarda essas medidas).
 % \begin{table}[H]
 %     \centering

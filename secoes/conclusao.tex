@@ -2,63 +2,54 @@
 \section{Conclusões}
 \label{sec:conclusoes}
 
-% Retomar o objetivo e indicar o que o protótipo demonstrou nos ensaios.
-% Descrever as limitações observadas na configuração testada.
-
-
-%houve um erro da can no carro específico de teste, o voyage: a comunicação é intermitente. Mas o projeto funcionou perfeitamente em outros carros.
-
-% O flat cable da câmera Raspberry Pi, não tem comprimento o suficiente no encapsulamento planejado. Então foi escolhido a webcam para o vídeo final, o qual não possui visão noturna.
-
-%testando sync com o github...
-
-
-%adicionar que a raspberry chegou a temperatura de 76,4 graus celsius
-
-
 \subsection{Considerações finais}
 
-Este trabalho teve como objetivo desenvolver um protótipo capaz de identificar, por meio de uma câmera e sem contato com o motorista, sinais de cansaço e de distração, relacionando cada ocorrência às informações do veículo naquele momento. Diante dos resultados obtidos nos ensaios, pode-se afirmar que esse objetivo foi alcançado. O V-GUARD reconheceu situações em que o motorista bocejava de forma prolongada ou desviava a cabeça da via e registrou cada uma delas com data, horário, fotografia e dados do veículo, como localização, velocidade e movimentos, mantendo tudo guardado no próprio equipamento.
+Este trabalho teve como objetivo desenvolver um protótipo capaz de identificar, por meio de uma câmera e sem contato com o motorista, sinais de cansaço e de distração, relacionando cada ocorrência às informações do veículo naquele momento. Diante dos resultados obtidos nos ensaios, pode-se afirmar que esse objetivo foi alcançado. O V-GUARD reconheceu situações em que o motorista bocejava de forma prolongada ou desviava a cabeça da via e registrou cada uma delas com data, horário, fotografia e os dados do veículo disponíveis naquele instante, como velocidade, movimentos e, quando o receptor GNSS tinha sinal, a localização, mantendo tudo guardado no próprio equipamento.
 
-Além disso, o sistema mostrou que é possível funcionar sem acesso permanente à internet. Os registros armazenados no cartão de memória foram enviados ao servidor assim que uma conexão ficou disponível e, em seguida, puderam ser consultados no painel na internet, que exibe as ocorrências, as fotografias e o trajeto do veículo em um mapa. Dessa forma, o protótipo reuniu em um único equipamento a observação do motorista e o acompanhamento do veículo, de acordo com os estudos que apontam a combinação de diferentes fontes de informação como o caminho mais confiável para esse tipo de sistema \cite{albadawi2022}.
+Além disso, o sistema mostrou que é possível funcionar sem acesso permanente à internet. Os eventos guardados no cartão da Raspberry Pi, com as fotografias, foram enviados ao servidor quando a conexão voltou, inclusive depois de o equipamento ser desligado e religado, e, em seguida, puderam ser consultados no painel na internet, que exibe as ocorrências, as fotografias e o trajeto do veículo em um mapa. A telemetria do período sem conexão permanece no cartão e não é reenviada. Dessa forma, o protótipo reuniu em um único equipamento a observação do motorista e o acompanhamento do veículo, de acordo com os estudos que apontam a combinação de diferentes fontes de informação como o caminho mais confiável para esse tipo de sistema \cite{albadawi2022}.
 
-Apesar desses resultados, os ensaios também revelaram limitações. No Voyage, um dos carros utilizados nos testes, a leitura da porta de diagnóstico ocorreu de forma intermitente, ou seja, as informações do veículo ora chegavam, ora deixavam de chegar. Como o mesmo equipamento funcionou corretamente em outros carros, o problema parece estar ligado a esse modelo específico, e não ao projeto como um todo. Outra limitação envolveu a câmera: o cabo da câmera própria da Raspberry Pi mostrou-se curto demais para a caixa planejada, o que levou a equipe a utilizar uma \textit{webcam} no vídeo final. Essa troca permitiu a demonstração, mas trouxe uma perda importante, já que a \textit{webcam} não enxerga no escuro, o que limita o uso do equipamento em viagens noturnas.
-% TODO: confirmar com o Thiago a causa dos reinícios do modem em 11/12 (commit f4fe94d: sub-tensão).
-Em 11/12, o modem 4G reiniciava repetidamente, o que atrasou o envio dos eventos em até cerca de 22~h e indica que a alimentação do modem também precisa ser revista. Por fim, no ensaio com o carro em movimento, a Raspberry Pi chegou a 76,4~°C dentro da caixa laranja, que é fechada, o que indica que a dissipação de calor precisa ser revista antes de um uso prolongado.
+Apesar desses resultados, os ensaios também revelaram limitações. Em um dos veículos testados, a leitura da porta de diagnóstico ocorreu de forma intermitente, ou seja, as informações do veículo ora chegavam, ora deixavam de chegar, e a causa dessa falha não foi identificada. No ensaio em movimento descrito na Seção~\ref{sec:ensaio-veiculo}, por outro lado, as leituras OBD-II foram contínuas. Outra limitação envolveu a câmera. As duas câmeras, a OV5647 com iluminação infravermelha e uma \textit{webcam} USB, foram usadas nos ensaios, mas o cabo da OV5647 mostrou-se curto demais para a caixa planejada, e o vídeo final foi gravado com a \textit{webcam}. Como a \textit{webcam} não enxerga no escuro, essa configuração fica limitada em viagens noturnas.
 
-Além dessas limitações, o projeto final difere do plano inicial em alguns pontos. O Quadro~\ref{qua:modificacoes} resume as modificações e a justificativa de cada uma.
+% Fonte dos reinícios e da subtensão: commit f4fe94d do integracao (ramo 25-carro-sh).
+Na sessão de 11/12, o modem 4G reiniciava a cada poucos segundos, e a Raspberry Pi indicava subtensão. Nessa sessão, os eventos ficaram guardados na Raspberry Pi até haver conexão, e a mediana do atraso de envio foi de cerca de 52~min (Seção~\ref{sec:ensaio-reconexao}). Como o modem é alimentado pela porta USB da Raspberry Pi, que por sua vez recebe energia de um carregador USB veicular, a alimentação do conjunto precisa ser revista para suportar os picos de corrente do modem, como previa o RNF09 do plano de projeto. Em um dos ensaios no veículo, a Raspberry Pi também chegou a 76,4~°C dentro de sua caixa, acima do limite de alerta de 75~°C adotado no \textit{software} e próximo dos 80~°C a partir dos quais a Raspberry Pi 4 reduz a frequência do processador, o que indica que a dissipação de calor precisa ser revista antes de um uso prolongado. Por fim, os ensaios não permitiram medir a taxa de acerto da detecção, porque as situações encenadas em cada sessão não foram registradas separadamente, e o ensaio controlado de corte repentino de energia não foi realizado.
 
-\begin{quadro}[H]
+Além dessas limitações, o projeto final difere do plano inicial em alguns pontos, e alguns requisitos do núcleo do sistema foram atendidos de outro modo ou não foram atendidos. O Quadro~\ref{qua:modificacoes} resume essas modificações e a justificativa ou a consequência de cada uma.
+
+\begin{quadro}[htbp]
 \centering
 \caption{Modificações em relação ao plano de projeto.}
 \label{qua:modificacoes}
-\small
-\begin{tabular}{|L{.22\linewidth}|L{.24\linewidth}|L{.44\linewidth}|}
+\footnotesize
+\begin{tabular}{|L{.25\linewidth}|L{.27\linewidth}|L{.38\linewidth}|}
 \hline
-\textbf{Plano inicial} & \textbf{Versão final} & \textbf{Justificativa} \\
+\textbf{Plano inicial} & \textbf{Versão final} & \textbf{Justificativa ou consequência} \\
 \hline
-Câmera OV5647 com LEDs infravermelhos, pela interface CSI & \textit{Webcam} USB & O cabo da câmera era curto demais para a caixa planejada. A \textit{webcam} não enxerga no escuro. \\
+Câmera sem filtro infravermelho, com iluminação infravermelha & OV5647, pela interface CSI, ou \textit{webcam} USB & As duas câmeras foram usadas nos ensaios. O cabo da OV5647 era curto demais para a caixa planejada, e o vídeo final usou a \textit{webcam}, que não enxerga no escuro. \\
 \hline
-Módulo 4G SIM7670G & Modem A7670SA & Versão do módulo compatível com as bandas da rede celular usadas no Brasil. \\
+Módulo 4G SIM7670G e receptor GNSS separado & Modem A7670SA, com GNSS integrado & Versão do modem compatível com as bandas da rede celular usadas no Brasil. O GNSS do modem dispensou um módulo e uma ligação a mais. \\
 \hline
-Receptor GNSS separado & GNSS integrado ao modem A7670SA & O modem escolhido já possui receptor GNSS, o que dispensou um módulo e uma ligação a mais. \\
+Sensor inercial com acelerômetro e giroscópio & Acelerômetro ADXL345, de três eixos & O giroscópio só seria necessário às extensões opcionais de detecção de manobras, que não foram implementadas. \\
 \hline
-IMU de seis eixos, com acelerômetro e giroscópio & Acelerômetro ADXL345, de três eixos & O módulo de seis eixos previsto não estava disponível, e a equipe adotou o ADXL345. O giroscópio só seria necessário às extensões opcionais de detecção de manobras, que não foram implementadas. \\
+Controlador CAN interno do ESP32, com transceptor compatível com os níveis do ESP32 (RNF08) & Módulo MCP2515 com TJA1050, em 5~V, com o SPI ligado diretamente ao ESP32, sem conversor de nível & A equipe comprou esse módulo, e as leituras OBD-II dos ensaios foram feitas com ele. O ESP32 opera em 3,3~V e recebe do módulo um sinal de 5~V. \\
 \hline
-Controlador CAN interno do ESP32 com transceptor & Módulo MCP2515 com TJA1050, pelo SPI & A equipe comprou o módulo MCP2515 com TJA1050, e os ensaios de leitura do Voyage foram feitos com ele. \\
+Alimentação protegida e dimensionada para os picos de corrente do modem (RNF09) & Carregador USB veicular ligado à Raspberry Pi; modem pela USB da Raspberry Pi, sem fusível nem capacitor & Não há proteção dedicada nem reserva para os picos do modem. Na sessão em que o modem reiniciava, a Raspberry Pi indicou subtensão. \\
 \hline
-Envio de todos os dados por HTTPS & MQTT para telemetria, estado e eventos; foto por HTTPS & O MQTT mantém uma conexão aberta e acrescenta pouco a cada mensagem, o que convém à telemetria enviada a cada segundo pelo 4G, e permite escolher a garantia de entrega de cada tipo de dado. \\
+Todos os dados por HTTPS; fotografias somente pelo Wi-Fi & MQTT para telemetria, estado e eventos; foto por HTTPS, pelo Wi-Fi ou pelo 4G & O MQTT mantém a conexão aberta, acrescenta pouco a cada mensagem e permite escolher a garantia de entrega de cada dado. A foto chega ao gestor sem esperar uma rede Wi-Fi, mas consome o plano de dados. \\
 \hline
-Fotografias enviadas somente pelo Wi-Fi & Fotografias enviadas pelo Wi-Fi ou pelo 4G & Alteração pedida pelo professor na revisão da proposta, para que o gestor receba a foto sem esperar o veículo chegar a uma rede Wi-Fi. Cada foto, de cerca de 50~kB, consome o plano de dados. \\
+Estados de envio separados para os dados do evento e a foto (RF18); reenvio da telemetria pendente (RF31 e RNF02) & Um único estado por evento; só os eventos pendentes são reenviados & O HTTP~200 ao envio da foto confirma o evento e a foto. A telemetria do período sem conexão fica no cartão, e os 10~s antes e depois de cada evento chegam dentro dele. \\
+\hline
+Intervalo da telemetria configurável (RF29) e preferência automática pelo Wi-Fi (RF30) & Telemetria a cada segundo; envio pela rota do sistema, com o 4G como padrão no carro & O intervalo é fixo no programa. O programa identifica o enlace em uso, mas não escolhe entre os dois, e a troca para o Wi-Fi é manual. \\
+\hline
+Retomada da operação sem intervenção manual (RNF19) & Programa principal iniciado por um operador, por acesso remoto & A inicialização automática ao ligar o veículo não foi implementada. \\
 \hline
 \end{tabular}
 \fonte{Autoria própria.}
 \end{quadro}
 
-Algumas funções previstas não foram concluídas. Os requisitos opcionais RF33 a RF37, que tratam da comparação entre a velocidade do OBD-II e a do GNSS, da detecção de frenagens, acelerações bruscas e impactos, da classificação da gravidade dos eventos e da reprodução temporal no painel, não foram implementados: o plano de projeto condicionava essas extensões à validação completa do núcleo do sistema, que foi priorizado pela equipe. 
+Algumas funções previstas não foram concluídas. Os requisitos opcionais RF33 a RF37, que tratam da comparação entre a velocidade do OBD-II e a do GNSS, da detecção de frenagens, acelerações bruscas e impactos, da classificação da gravidade dos eventos e da reprodução temporal no painel, não foram implementados no equipamento: o plano de projeto condicionava essas extensões à validação completa do núcleo do sistema, que foi priorizado pela equipe.
 
 Em síntese, o V-GUARD demonstrou que é possível construir, com componentes acessíveis, um equipamento capaz de registrar momentos de risco ao volante. Embora ainda seja um protótipo acadêmico, o projeto aponta um caminho viável para que empresas de transporte, locadoras e gestores de frotas tomem conhecimento desses episódios antes que eles resultem em acidentes, contribuindo para um trânsito mais seguro.
 
 \subsection{Trabalhos futuros}
 
-Como trabalhos futuros, sugere-se, em primeiro lugar, adaptar a caixa ou utilizar um cabo mais longo para retomar a câmera com visão noturna, permitindo o funcionamento a qualquer hora do dia. Também é recomendável investigar a causa da falha de comunicação no Voyage, testando o sistema em um número maior de veículos. Para controlar a temperatura da Raspberry Pi, a caixa laranja pode receber um dissipador ou aberturas de ventilação, e o cartão de temperatura do painel pode passar a emitir um aviso quando ela se aproximar do valor medido nos ensaios. Por fim, funções previstas no planejamento, mas deixadas para uma etapa posterior, poderiam ser incorporadas, como a identificação de frenagens e acelerações bruscas, a detecção de possíveis colisões e uma classificação da gravidade de cada ocorrência que considere também a velocidade do veículo.
+Como trabalhos futuros, sugere-se, em primeiro lugar, adaptar a caixa ou utilizar um cabo mais longo para manter a câmera com visão noturna na instalação definitiva, permitindo o funcionamento a qualquer hora do dia. Também é recomendável investigar a causa da intermitência da leitura OBD-II observada em um dos veículos, testando o sistema em um número maior de veículos. Para a operação no veículo, a alimentação da Raspberry Pi e do modem deve receber proteção e ser dimensionada para os picos de corrente do modem, e a caixa da Raspberry Pi pode receber um dissipador ou uma ventoinha. O programa principal deve iniciar sozinho quando o veículo é ligado, sem depender de um operador, e o ensaio controlado de corte de energia precisa ser realizado, junto com a proteção do sistema de arquivos da Raspberry Pi contra desligamentos repentinos. No ESP32, falta tratar o cartão cheio, apagando os arquivos mais antigos, e calibrar o acelerômetro. A detecção deve ser avaliada com um roteiro controlado, que registre as situações encenadas, para medir a taxa de acerto com cada câmera, de dia e à noite. Os requisitos do núcleo atendidos de outro modo, como a seleção automática do enlace e o intervalo configurável da telemetria, também podem ser concluídos, e as versões do código usadas nos ensaios precisam ser incorporadas aos ramos principais dos repositórios. Por fim, funções previstas no planejamento como extensões poderiam ser incorporadas, como a comparação automática entre a velocidade do OBD-II e a do GNSS, a identificação de frenagens e acelerações bruscas, a detecção de possíveis colisões e uma classificação da gravidade de cada ocorrência que considere também a velocidade do veículo.

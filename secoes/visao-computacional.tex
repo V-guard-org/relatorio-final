@@ -1,7 +1,7 @@
 \subsection{Visão computacional}
 \label{sec:visao-computacional}
 
-Uma câmera voltada para o condutor fornece imagens à Raspberry Pi 4. A placa processa os quadros localmente para identificar três sinais: bocejo sustentado, desvio prolongado da cabeça e ausência do rosto na imagem. O fechamento dos olhos não gera evento por si só, mas reforça a pontuação de uma distração. O processamento das imagens e a geração do evento são descritos na Figura~\ref{fig:fluxo-visao}.
+Uma câmera voltada para o condutor fornece imagens à Raspberry Pi 4. A placa processa os quadros localmente para identificar dois sinais: o bocejo sustentado e o desvio prolongado da cabeça. A ausência do rosto na imagem é indicada na tela, mas não gera evento. O fechamento dos olhos também não gera evento por si só, mas reforça a pontuação de uma distração. O processamento das imagens e a geração do evento são descritos na Figura~\ref{fig:fluxo-visao}.
 
 \begin{figure}[H]
     \centering
@@ -55,7 +55,7 @@ A razão de aspecto ocular (\textit{eye aspect ratio}, EAR) é calculada para ca
     \label{eq:ear-mar}
 \end{equation}
 
-A aplicação calcula essas duas razões a partir das coordenadas fornecidas pelo MediaPipe. A Figura~\ref{fig:quadro-mediapipe} mostra um quadro real, capturado durante a calibração na Raspberry Pi, com os pontos dos olhos e da boca desenhados e os valores de EAR, MAR e pose calculados naquele instante.
+A aplicação calcula essas duas razões a partir das coordenadas fornecidas pelo MediaPipe. A Figura~\ref{fig:quadro-mediapipe} mostra um quadro real, capturado na Raspberry Pi durante a conferência que encerra a calibração, com os pontos dos olhos e da boca desenhados e os valores de EAR, MAR e pose calculados naquele instante.
 
 \begin{figure}[H]
     \centering
@@ -79,15 +79,15 @@ O OpenCV já fornece a solução numérica na função \texttt{solvePnP}. A fun�
 
 \subsubsection{Critérios de detecção e registro}
 
-O detector mede a duração das condições em segundos, o que mantém o critério temporal quando a taxa de processamento varia.
+O detector mede a duração das condições em segundos, pelo relógio do sistema, e não em número de quadros. Uma falha de até \(0{,}15\,\mathrm{s}\) entre dois quadros que atendem à condição não reinicia a contagem, e um intervalo maior que \(0{,}5\,\mathrm{s}\) entre dois quadros a reinicia.
 
 O detector usa a abertura da boca e sua duração para sinalizar um possível bocejo. O limiar de \(0{,}60\) para a razão de aspecto bucal exige que a abertura entre os lábios supere 60\% da largura da boca na imagem. A duração mínima de \(1{,}5\,\mathrm{s}\) busca evitar o disparo por aberturas breves, como as da fala. Quando os dois critérios são atendidos, o sistema registra o evento na categoria \textit{fadiga}. Estudos que usam essa razão descrevem variações entre indivíduos e a possibilidade de confusão com fala ou riso \cite{albadawi2023,zambrano2026}. Os valores adotados no protótipo são parâmetros iniciais. A adequação desses valores permanece por avaliar com gravações representativas.
 
-Para sinalizar distração, a rotação horizontal (\textit{yaw}) ou a inclinação vertical (\textit{pitch}) da cabeça precisa ultrapassar, em módulo, \(25^\circ\) ou \(20^\circ\), respectivamente, por pelo menos \(2\,\mathrm{s}\). Os ângulos são medidos a partir da postura de referência. A exigência de duração busca tolerar movimentos breves, como a consulta ao retrovisor. A orientação da cabeça é um indicador indireto de atenção, e a calibração reduz o efeito do ângulo de montagem sobre a referência. Com um perfil ocular válido, uma redução sustentada da razão de aspecto ocular pode reforçar a pontuação de uma distração já detectada \cite{zambrano2026}.
+Para sinalizar distração, a rotação horizontal (\textit{yaw}) da cabeça precisa ultrapassar \(25^\circ\) para qualquer lado, ou a inclinação vertical (\textit{pitch}) precisa ultrapassar \(20^\circ\) para cima ou para baixo, por pelo menos \(2\,\mathrm{s}\). Os ângulos são medidos a partir da postura de referência. A exigência de duração busca tolerar movimentos breves, como a consulta ao retrovisor. A orientação da cabeça é um indicador indireto de atenção, e a calibração reduz o efeito do ângulo de montagem sobre a referência. Com um perfil ocular válido, os olhos classificados como fechados por pelo menos \(1\,\mathrm{s}\), no instante em que a distração completa \(2\,\mathrm{s}\), acrescentam \(0{,}05\) à pontuação do evento \cite{zambrano2026}.
 
-Quando a regra de fadiga ou distração é atendida, a visão sinaliza o evento uma vez por episódio. O quadro original é codificado em JPEG, sem as marcações de depuração, e enviado ao processo principal junto com o tipo de evento, o instante e a pontuação. O processo principal encaminha esses dados ao gerenciador de eventos, que realiza o armazenamento local e associa a telemetria disponível.
+Quando a regra de fadiga ou distração é atendida, a visão sinaliza o evento uma vez por episódio. O quadro original é codificado em JPEG, sem as marcações de depuração, e enviado ao processo principal junto com o tipo de evento, o instante e a pontuação. O processo principal encaminha esses dados ao gerenciador de eventos, que realiza o armazenamento local e associa a telemetria disponível. A pontuação vale \(0{,}70\) no instante em que o critério é atingido e cresce com a duração da condição até \(1{,}0\); ela ordena a gravidade dos eventos, mas não representa uma probabilidade.
 
-A versão integrada também sinaliza a ausência de rosto a cada minuto em que a condição persiste. O gerenciador só registra esse evento se a velocidade recente superar \(3\,\mathrm{km/h}\), usando a leitura de OBD-II ou, se indisponível, a do GNSS. Após um registro, o intervalo mínimo até outro evento do mesmo tipo é de cinco minutos. A Tabela~\ref{tab:parametros-detector} reúne os parâmetros adotados.
+Quando nenhum rosto é encontrado no quadro, o detector indica essa condição na tela e interrompe a contagem do bocejo e do desvio da cabeça, sem registrar evento. Uma versão posterior do código, que não foi usada nos ensaios, registra a ausência de rosto como um evento próprio quando ela dura mais de um minuto com o veículo em movimento. A Tabela~\ref{tab:parametros-detector} reúne os parâmetros adotados.
 
 \begin{table}[H]
     \centering
@@ -99,16 +99,16 @@ A versão integrada também sinaliza a ausência de rosto a cada minuto em que a
         \hline
         Fadiga & MAR \(>0{,}60\) & \(1{,}5\,\mathrm{s}\) \\
         Distração & \(|\textit{yaw}|>25^\circ\) ou \(|\textit{pitch}|>20^\circ\) & \(2\,\mathrm{s}\) \\
-        Ausência de rosto & sem rosto e velocidade \(>3\,\mathrm{km/h}\) & \(60\,\mathrm{s}\) \\
         \hline
-        \multicolumn{3}{l}{Interrupções menores que \(0{,}15\,\mathrm{s}\) não reiniciam a contagem.} \\
-        \multicolumn{3}{l}{Intervalo entre eventos do mesmo tipo: \(5\,\mathrm{s}\) (fadiga e distração) e \(5\,\mathrm{min}\) (ausência de rosto).} \\
+        \multicolumn{3}{l}{Falha de até \(0{,}15\,\mathrm{s}\) entre dois quadros com a condição: a contagem continua.} \\
+        \multicolumn{3}{l}{Intervalo maior que \(0{,}5\,\mathrm{s}\) entre dois quadros: a contagem recomeça.} \\
+        \multicolumn{3}{l}{Intervalo mínimo entre eventos do mesmo tipo: \(5\,\mathrm{s}\).} \\
         \hline
     \end{tabular}
     \fonte{Autoria própria.}
 \end{table}
 
-A Figura~\ref{fig:diag-visao} resume esse comportamento: a calibração, a ausência de rosto e o acompanhamento simultâneo da boca e da cabeça. Durante a calibração e a conferência nenhum evento é registrado. Durante um bocejo prolongado a distração não é registrada, pois a fadiga tem prioridade, e interrupções menores que \(0{,}15\,\mathrm{s}\) não reiniciam a contagem.
+A Figura~\ref{fig:diag-visao} resume esse comportamento: a calibração, a conferência e o acompanhamento simultâneo da boca e da cabeça. Durante a calibração e a conferência, nenhum evento é registrado; com a janela aberta, as teclas C e V reiniciam uma e outra a qualquer momento. Enquanto o bocejo ultrapassa \(1{,}5\,\mathrm{s}\), a distração não é registrada, pois a fadiga tem prioridade; se a cabeça continuar desviada quando o bocejo termina, a distração é registrada em seguida. Um erro de configuração, como a calibração pendente sem a janela ou um perfil de outra câmera, encerra a visão sem reiniciá-la, e a telemetria continua.
 
 \begin{figure}[H]
     \centering

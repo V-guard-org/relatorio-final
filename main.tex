@@ -6,6 +6,7 @@
 
 \usepackage[T1]{fontenc}
 \usepackage{url}
+\usepackage{xurl} % quebra URLs longas em qualquer caractere
 \usepackage[alf,abnt-emphasize=bf,bibjustif,recuo=0cm,abnt-etal-cite=2,abnt-etal-list=0,abnt-url-package=url]{abntcite}
 \usepackage[brazil]{babel}
 \usepackage{amsmath,amsfonts,amssymb}
@@ -103,8 +104,8 @@
 \title{V-GUARD}
 \autor{Nicolas Rossi Gariba \\ Pedro Eugênio Marin do Nascimento \\ Isabela Bella Bortoleto \\ Thiago Moreira Gomes de Lima}
 \cita{GARIBA, Nicolas Rossi; NASCIMENTO, Pedro Eugênio Marin do; BORTOLETO, Isabela Bella; LIMA, Thiago Moreira Gomes de}
-\palavraschave{Visão computacional. Sistemas embarcados. Raspberry Pi.}
-\keywords{Computer vision. Embedded systems. Raspberry Pi.}
+\palavraschave{Detecção de fadiga. Distração do motorista. Visão computacional. Telemetria veicular. Sistemas embarcados.}
+\keywords{Fatigue detection. Driver distraction. Computer vision. Vehicle telemetry. Embedded systems.}
 \comentario{Relatório final apresentado à disciplina de Oficinas de Integração 2 da Universidade Tecnológica Federal do Paraná.}
 \orientador{Prof. César M. Vargas Benítez}
 \local{Curitiba}
@@ -120,7 +121,7 @@
 \fichacatautor{Gariba, Nicolas Rossi}
 \fichacatpgbib{\pageref{bibstart}-\pageref{LastPage}}
 \fichacatorient{César M. Vargas Benítez}
-\fichacatpalcha{1. Visão computacional. 2. Sistemas embarcados. 3. Raspberry Pi. I.~Nascimento, Pedro Eugênio Marin do. II.~Bortoleto, Isabela Bella. III.~Lima, Thiago Moreira Gomes de. IV.~Vargas Benítez, César M., orient. V.~Universidade Tecnológica Federal do Paraná. Oficinas de Integração 2. VI.~Título.}
+\fichacatpalcha{1. Detecção de fadiga. 2. Distração do motorista. 3. Visão computacional. 4. Telemetria veicular. 5. Sistemas embarcados. I.~Nascimento, Pedro Eugênio Marin do. II.~Bortoleto, Isabela Bella. III.~Lima, Thiago Moreira Gomes de. IV.~Vargas Benítez, César M., orient. V.~Universidade Tecnológica Federal do Paraná. Oficinas de Integração 2. VI.~Título.}
 \fichacatpdois{CDD (23. ed.) 006.37}
 \fichacatbib{Biblioteca da UTFPR, Câmpus Curitiba}
 \fichacat
@@ -150,16 +151,22 @@ Ao Prof. César M. Vargas Benítez, pela orientação e pelo apoio ao longo de t
 \defsigla{API}{\textit{Application Programming Interface}}
 \defsigla{CAN}{\textit{Controller Area Network}}
 \defsigla{CSI}{\textit{Camera Serial Interface}}
+\defsigla{CSV}{\textit{Comma-Separated Values}}
 \defsigla{EAR}{\textit{Eye Aspect Ratio}}
+\defsigla{ECU}{\textit{Engine Control Unit}}
 \defsigla{GNSS}{Sistema Global de Navegação por Satélite}
+\defsigla{GPS}{\textit{Global Positioning System}}
 \defsigla{HTTP}{\textit{Hypertext Transfer Protocol}}
 \defsigla{HTTPS}{\textit{Hypertext Transfer Protocol Secure}}
 \defsigla{I\textsuperscript{2}C}{\textit{Inter-Integrated Circuit}}
 \defsigla{IMU}{\textit{Inertial Measurement Unit}}
 \defsigla{JPEG}{\textit{Joint Photographic Experts Group}}
+\defsigla{LTE}{\textit{Long Term Evolution}}
 \defsigla{MAR}{\textit{Mouth Aspect Ratio}}
 \defsigla{MQTT}{\textit{Message Queuing Telemetry Transport}}
 \defsigla{OBD-II}{\textit{On-Board Diagnostics II}}
+\defsigla{OE}{Objetivo Específico}
+\defsigla{PID}{\textit{Parameter Identifier}}
 \defsigla{QoS}{\textit{Quality of Service}}
 \defsigla{RF}{Requisito Funcional}
 \defsigla{RNF}{Requisito Não Funcional}

@@ -1,0 +1,89 @@
+---
+title: Leitura dos dados do carro (ESP32)
+config:
+  state:
+    wrappingWidth: 600
+    nodeSpacing: 25
+    rankSpacing: 30
+  flowchart:
+    curve: linear
+    wrappingWidth: 600
+  look: neo
+  theme: base
+  themeVariables:
+    fontFamily: "Segoe UI"
+    fontSize: 14px
+    primaryColor: "#E9C46A"
+    stateBkg: "#E9C46A"
+    primaryBorderColor: "#264653"
+    primaryTextColor: "#1F1F1F"
+    stateLabelColor: "#1F1F1F"
+    textColor: "#4D4D4D"
+    titleColor: "#1F1F1F"
+    lineColor: "#264653"
+    transitionColor: "#264653"
+    transitionLabelColor: "#4D4D4D"
+    edgeLabelBackground: "#FFFFFF"
+    compositeBackground: "#FFFFFF"
+    compositeTitleBackground: "#2A9D8F"
+    compositeBorder: "#264653"
+    altBackground: "#FFFFFF"
+    mainBkg: "#9FD4CD"
+    useGradient: false
+    specialStateColor: "#E76F51"
+    innerEndBackground: "#E76F51"
+    noteBkgColor: "#FFFFFF"
+    noteBorderColor: "#F4A261"
+    noteTextColor: "#4D4D4D"
+---
+stateDiagram-v2
+    state "Ligando" as LIGANDO
+    LIGANDO : confere o sensor de movimento e o cartão
+    state "Esperando a hora" as ESPERANDO
+    ESPERANDO : não lê nem grava, só avisa que está ligado, 1 vez por segundo
+    state "Ativo (lê, grava no cartão e envia, até ser religado)" as ATIVO
+
+    [*] --> LIGANDO
+    LIGANDO --> ESPERANDO : pronto
+    ESPERANDO --> ATIVO : a Raspberry Pi mandou a hora
+    ESPERANDO --> ATIVO : 120 s sem a hora (modo autônomo)
+    ATIVO --> LIGANDO : pane (reinicia sozinho)
+
+    state ATIVO {
+        state "Dados do motor (OBD-II)" as OBD
+        state OBD {
+            state "Consultando o carro" as CONSULTANDO
+            CONSULTANDO : detalhe no diagrama 2b
+            [*] --> CONSULTANDO
+        }
+        --
+        state "Sensor de movimento" as IMU
+        state IMU {
+            state "Medindo" as MEDINDO
+            MEDINDO : mede 100 vezes por segundo e envia 50
+            state "Com defeito" as DEFEITO
+            DEFEITO : tenta religar o sensor a cada segundo
+            [*] --> MEDINDO
+            MEDINDO --> DEFEITO : o sensor parou de responder
+            DEFEITO --> MEDINDO : o sensor voltou
+        }
+        --
+        state "Cartão microSD" as SD
+        state SD {
+            state "Gravando" as GRAVANDO
+            GRAVANDO : um arquivo por hora (no modo autônomo, um por partida)
+            state "Sem cartão" as SEM_CARTAO
+            state "Com defeito" as SD_DEFEITO
+            [*] --> GRAVANDO
+            GRAVANDO --> SEM_CARTAO : cartão ausente ao ligar
+            GRAVANDO --> SD_DEFEITO : erro ao gravar ou acabou o espaço
+        }
+        --
+        state "Envio à Raspberry Pi" as ENVIO
+        state ENVIO {
+            state "Enviando" as ENVIANDO
+            ENVIANDO : sempre, pela porta USB
+            [*] --> ENVIANDO
+        }
+    }
+
