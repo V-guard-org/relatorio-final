@@ -9,6 +9,7 @@ A câmera OV5647, ligada pela interface CSI (\textit{Camera Serial Interface}) e
     \centering
     \caption{Diagrama de blocos do V-GUARD.}
     \label{fig:blocos}
+    % TODO: a equipe vai tirar a caixa "Conversor de nível" do diagrama_funcional_oficial.png (arquivo .ai do repositório diagramas).
     \includegraphics[width=\linewidth]{figuras/diagramas/diagrama_funcional_oficial.png}
     \fonte{Autoria própria.}
 \end{figure}
@@ -21,7 +22,8 @@ O cabo USB entre as caixas transporta os dados e fornece 5~V da Raspberry Pi ao 
         \item \textbf{ESP32:} microcontrolador que coordena a leitura dos sensores e envia os dados à Raspberry Pi pelo USB;
         \item \textbf{MCP2515:} controlador da rede CAN (\textit{Controller Area Network}), que se comunica com o ESP32 pela interface SPI (\textit{Serial Peripheral Interface});
         \item \textbf{TJA1050:} transceptor que liga o controlador ao barramento CAN do veículo, na tomada de diagnóstico de bordo (\textit{on-board diagnostics}, OBD-II);
-        \item \textbf{Conversor de nível:} adapta os sinais entre os 3,3~V do ESP32 e os 5~V do módulo CAN;
+        % Sem conversor de nível (confirmado pela equipe em 13/12):
+        % \item \textbf{Conversor de nível:} adapta os sinais entre os 3,3~V do ESP32 e os 5~V do módulo CAN;
         \item \textbf{ADXL345:} acelerômetro de três eixos que mede as acelerações do veículo e se comunica com o ESP32 por I\textsuperscript{2}C;
         \item \textbf{microSD:} cartão no qual o ESP32 grava as leituras localmente.
     \end{itemize}
