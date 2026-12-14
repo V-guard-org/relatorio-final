@@ -41,7 +41,7 @@
 \draw[fluxo] (st.north) |- node[rotulo,above,pos=0.75]{\texttt{\$S}} (emS);
 \draw[fluxo] (sd.east) -- ++(0.45,0) |- node[rotulo,right,pos=0.25]{\texttt{\$L}: linhas\\perdidas} (emL);
 % Hora e taxa: lidas pela aquisição a cada ciclo.
-\draw[fluxo] (rxH) |- node[rotulo,above,pos=0.75]{Hora (\texttt{\$H}) e taxa (\texttt{\$C})} (aq.west);
+\draw[fluxo] (rxH) |- node[rotulo,below,pos=0.75]{Hora (\texttt{\$H}) e taxa (\texttt{\$C})} (aq.west);
 % Do Emissor aos dois buffers. O $H recebido vai só ao cartão.
 \draw[fluxo] (emA) -- node[rotulo,left]{linhas} (emA |- buf.north);
 \draw[fluxo] (emC) -- node[rotulo,right]{linhas e \texttt{\$H}} (emC |- fila.north);
